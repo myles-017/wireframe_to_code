@@ -132,6 +132,18 @@ class Pipeline:
             from wireframe_to_code.validation.stage import ValidationStage
 
             validator = ValidationStage()
+        if repairer is None:
+            from wireframe_to_code.repair.stage import BoundedRepairStage
+
+            repairer = BoundedRepairStage(
+                ir_validator=ir_validator,
+                layout_planner=layout_planner,
+                a11y=a11y,
+                emitter=emitter,
+                validator=validator,
+                registry=self.registry,
+                model_client=self._custom_model_client,
+            )
 
         self.preprocessor: PreprocessorStage = preprocessor
         self._custom_grounder = grounder
@@ -142,7 +154,7 @@ class Pipeline:
         self.a11y: A11yStage = a11y
         self.emitter: EmitterStage = emitter
         self.validator: ValidatorStage = validator
-        self.repairer: RepairStage = repairer or StubRepairStage()
+        self.repairer: RepairStage = repairer
 
     @classmethod
     def stubbed(
@@ -409,30 +421,63 @@ class Pipeline:
             best_ir, preprocessed, cfg, traces
         )
 
-        # 8. Diagnosis and bounded IR-level repair (<= 1 LLM patch)
+        # 8. Diagnosis and bounded IR-level repair (<= 1 LLM patch, F-090–F-096)
         if not best_report.passed:
+            from wireframe_to_code.repair.stage import BoundedRepairStage
+
             t0 = time.perf_counter()
-            repair_outcome = self.repairer.run(
-                best_ir,
-                best_report,
-                preprocessed,
-                cfg,
-                call_budget=budget,
-            )
+            if isinstance(self.repairer, BoundedRepairStage):
+                repair_outcome = self.repairer.run(
+                    best_ir,
+                    best_report,
+                    preprocessed,
+                    cfg,
+                    call_budget=budget,
+                    baseline_component=best_component,
+                )
+            else:
+                repair_outcome = self.repairer.run(
+                    best_ir,
+                    best_report,
+                    preprocessed,
+                    cfg,
+                    call_budget=budget,
+                )
             if repair_outcome.call_result is not None:
                 call_records.append(repair_outcome.call_result)
+            traces.extend(repair_outcome.stage_traces)
             traces.append(
                 StageTrace(
                     stage="repair",
                     duration_ms=(time.perf_counter() - t0) * 1000.0,
                     status="repaired" if repair_outcome.repaired else "ok",
-                    details={"repaired": repair_outcome.repaired},
+                    details={
+                        "repaired": repair_outcome.repaired,
+                        "deterministic_applied": repair_outcome.deterministic_applied,
+                        "llm_patch_applied": repair_outcome.llm_patch_applied,
+                    },
                 )
             )
             if repair_outcome.repaired:
                 best_ir = repair_outcome.ir
-                best_component, best_report = self._run_synthesis_and_validation(
-                    best_ir, preprocessed, cfg, traces, suffix="_post_repair"
+                if repair_outcome.config_overrides:
+                    cfg = cfg.with_overrides(repair_outcome.config_overrides)
+                if (
+                    repair_outcome.component is not None
+                    and repair_outcome.validation_report is not None
+                ):
+                    best_component = repair_outcome.component
+                    best_report = repair_outcome.validation_report
+                else:
+                    best_component, best_report = self._run_synthesis_and_validation(
+                        best_ir, preprocessed, cfg, traces, suffix="_post_repair"
+                    )
+            elif repair_outcome.validation_report is not None:
+                best_report = repair_outcome.validation_report
+
+            if not best_report.passed and not best_report.residual_issues:
+                best_report = best_report.model_copy(
+                    update={"residual_issues": ["Validation checks did not pass after bounded repair."]}
                 )
 
         return PipelineResult(

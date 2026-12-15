@@ -95,15 +95,6 @@ class ValidationReport(BaseModel):
     artifacts: dict[str, str] = Field(default_factory=dict)
 
 
-class RepairOutcome(BaseModel):
-    """Result returned by the diagnosis and bounded IR-repair stage (P10)."""
-
-    repaired: bool
-    ir: dict[str, Any]
-    call_result: ChainCallResult | None = None
-    notes: list[str] = Field(default_factory=list)
-
-
 class StageTrace(BaseModel):
     """Per-stage execution timing and metadata record."""
 
@@ -111,6 +102,23 @@ class StageTrace(BaseModel):
     duration_ms: float = Field(ge=0.0)
     status: Literal["ok", "failed", "repaired"] = "ok"
     details: dict[str, Any] = Field(default_factory=dict)
+
+
+class RepairOutcome(BaseModel):
+    """Result returned by the diagnosis and bounded IR-repair stage (P10)."""
+
+    repaired: bool
+    ir: dict[str, Any]
+    call_result: ChainCallResult | None = None
+    notes: list[str] = Field(default_factory=list)
+    component: EmittedComponent | None = None
+    validation_report: ValidationReport | None = None
+    config_overrides: dict[str, Any] = Field(default_factory=dict)
+    diagnosis: dict[str, Any] | None = None
+    deterministic_applied: bool = False
+    llm_patch_applied: bool = False
+    gate_decisions: list[dict[str, Any]] = Field(default_factory=list)
+    stage_traces: list[StageTrace] = Field(default_factory=list)
 
 
 class PipelineResult(BaseModel):

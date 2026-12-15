@@ -172,7 +172,11 @@ class _Pass:
             _add_classes(node, pal.PAGE.bg, pal.PAGE.fg)
             return pal.PAGE
         if role == "landmark":
-            if self.cfg.dark_landmarks and info.type in (ElementType.HEADER, ElementType.FOOTER):
+            if (
+                self.cfg.dark_landmarks
+                and not self.cfg.high_contrast_mode
+                and info.type in (ElementType.HEADER, ElementType.FOOTER)
+            ):
                 _add_classes(node, pal.DARK.bg, pal.DARK.fg)
                 surface = pal.DARK
             if info.type == ElementType.NAV:
@@ -184,7 +188,7 @@ class _Pass:
             node.tag = f"h{self.heading_level[info.id]}"
             _add_classes(node, surface.fg)
         elif role == "text":
-            _add_classes(node, surface.muted)
+            _add_classes(node, surface.fg if self.cfg.high_contrast_mode else surface.muted)
         elif role == "label":
             target = self.label_input.get(info.id)
             if target is not None:

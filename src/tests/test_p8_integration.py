@@ -172,6 +172,7 @@ def _make_m2_pipeline(
 
 
 def test_default_pipeline_wires_real_m2_stages_and_keeps_p9_p10_stubbed() -> None:
+    from wireframe_to_code.repair.stage import BoundedRepairStage
     from wireframe_to_code.validation.stage import ValidationStage
 
     pipeline = Pipeline()
@@ -185,7 +186,7 @@ def test_default_pipeline_wires_real_m2_stages_and_keeps_p9_p10_stubbed() -> Non
     assert isinstance(pipeline.a11y, RuleA11yStage)
     assert isinstance(pipeline.emitter, RuleEmitterStage)
     assert isinstance(pipeline.validator, ValidationStage)
-    assert isinstance(pipeline.repairer, StubRepairStage)
+    assert isinstance(pipeline.repairer, BoundedRepairStage)
 
 
 # ---------------------------------------------------------------------------

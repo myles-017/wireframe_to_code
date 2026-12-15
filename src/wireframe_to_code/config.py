@@ -299,10 +299,22 @@ class LayoutConfig(StrictConfigModel):
 
 
 class A11yConfig(StrictConfigModel):
-    """Accessibility-rule options (P3). The palette itself is fixed data (Q#8), not configuration."""
+    """Accessibility-rule options (P3, P10). The palette itself is fixed data (Q#8), not configuration."""
 
     # Optional dark landmark variant: header/footer use bg-slate-900 + text-white (off by default).
     dark_landmarks: bool = False
+    # Deterministic contrast-repair override (P10 F-091): forces light surfaces and max-contrast fg tokens.
+    high_contrast_mode: bool = False
+
+
+class RepairConfig(StrictConfigModel):
+    """Settings for P10 diagnosis, IR-level repair, and acceptance gating (F-090–F-096, Q#11, Q#16)."""
+
+    temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    strict_schema: bool = True
+    # Q#16: quality-based escalation (off by default; when True under weak_to_strong, repair uses strong_to_weak).
+    escalate_on_repair: bool = False
+    score_improvement_epsilon: float = Field(default=1e-6, ge=0.0)
 
 
 class ValidationConfig(StrictConfigModel):
@@ -346,6 +358,7 @@ class AppConfig(StrictConfigModel):
     layout: LayoutConfig = Field(default_factory=LayoutConfig)
     a11y: A11yConfig = Field(default_factory=A11yConfig)
     validation: ValidationConfig = Field(default_factory=ValidationConfig)
+    repair: RepairConfig = Field(default_factory=RepairConfig)
 
     def with_overrides(self, overrides: dict[str, Any] | AppConfig | None) -> AppConfig:
         """Return a new validated AppConfig with per-request overrides applied."""

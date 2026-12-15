@@ -248,6 +248,13 @@ class LayoutConfig(StrictConfigModel):
         return self
 
 
+class A11yConfig(StrictConfigModel):
+    """Accessibility-rule options (P3). The palette itself is fixed data (Q#8), not configuration."""
+
+    # Optional dark landmark variant: header/footer use bg-slate-900 + text-white (off by default).
+    dark_landmarks: bool = False
+
+
 class ValidationConfig(StrictConfigModel):
     """Thresholds and severity weights for render validation and repair gating (P9, P10)."""
 
@@ -274,6 +281,7 @@ class AppConfig(StrictConfigModel):
     ir_validation: IRValidationConfig = Field(default_factory=IRValidationConfig)
     ocr_fusion: OCRFusionConfig = Field(default_factory=OCRFusionConfig)
     layout: LayoutConfig = Field(default_factory=LayoutConfig)
+    a11y: A11yConfig = Field(default_factory=A11yConfig)
     validation: ValidationConfig = Field(default_factory=ValidationConfig)
 
     def with_overrides(self, overrides: dict[str, Any] | AppConfig | None) -> AppConfig:

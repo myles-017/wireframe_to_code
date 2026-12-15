@@ -1,0 +1,28 @@
+{
+  "aspect_ratio": 1.0,
+  "elements": [
+    {"id": "page_1", "type": "page", "bbox": [0, 0, 1, 1], "parent_id": null},
+    {"id": "header_1", "type": "header", "functional_tag": "banner", "bbox": [0.04, 0.02, 0.92, 0.08], "parent_id": "page_1"},
+    {"id": "nav_1", "type": "nav", "functional_tag": "navigation", "bbox": [0.5, 0.03, 0.44, 0.06], "parent_id": "header_1", "label": "Home | Pricing | Contact"},
+    {"id": "h_main", "type": "heading", "bbox": [0.04, 0.14, 0.5, 0.08], "parent_id": "page_1", "label": "Sign up"},
+    {"id": "img_hero", "type": "image", "bbox": [0.6, 0.14, 0.36, 0.16], "parent_id": "page_1", "label": "Team photo"},
+    {"id": "img_caption", "type": "image", "bbox": [0.6, 0.31, 0.36, 0.1], "parent_id": "page_1"},
+    {"id": "lbl_caption", "type": "label", "bbox": [0.6, 0.42, 0.36, 0.04], "parent_id": "page_1", "label": "Our office"},
+    {"id": "img_deco", "type": "image", "functional_tag": "decorative", "bbox": [0.6, 0.48, 0.36, 0.06], "parent_id": "page_1"},
+    {"id": "lbl_name", "type": "label", "bbox": [0.04, 0.26, 0.3, 0.04], "parent_id": "page_1", "label": "Name"},
+    {"id": "in_name", "type": "input", "bbox": [0.04, 0.31, 0.5, 0.05], "parent_id": "page_1"},
+    {"id": "lbl_email", "type": "label", "bbox": [0.04, 0.39, 0.3, 0.04], "parent_id": "page_1", "label": "Email"},
+    {"id": "in_email", "type": "input", "functional_tag": "email", "bbox": [0.04, 0.44, 0.5, 0.05], "parent_id": "page_1"},
+    {"id": "btn_submit", "type": "button", "functional_tag": "form_submit", "bbox": [0.04, 0.54, 0.2, 0.05], "parent_id": "page_1", "label": "Create account"},
+    {"id": "btn_link", "type": "button", "functional_tag": "secondary_action", "bbox": [0.3, 0.54, 0.2, 0.05], "parent_id": "page_1", "label": "Learn more"},
+    {"id": "card_1", "type": "card", "bbox": [0.04, 0.62, 0.44, 0.2], "parent_id": "page_1"},
+    {"id": "h_card", "type": "heading", "bbox": [0.06, 0.64, 0.4, 0.04], "parent_id": "card_1", "label": "Details"},
+    {"id": "in_orphan", "type": "input", "bbox": [0.06, 0.7, 0.4, 0.05], "parent_id": "card_1", "label": "Promo code"},
+    {"id": "txt_card", "type": "text", "bbox": [0.06, 0.77, 0.4, 0.03], "parent_id": "card_1", "label": "Optional"},
+    {"id": "list_1", "type": "list", "bbox": [0.52, 0.62, 0.44, 0.2], "parent_id": "page_1"},
+    {"id": "card_2", "type": "card", "bbox": [0.54, 0.64, 0.4, 0.06], "parent_id": "list_1"},
+    {"id": "txt_item", "type": "text", "bbox": [0.54, 0.72, 0.4, 0.04], "parent_id": "list_1", "label": "Item"},
+    {"id": "footer_1", "type": "footer", "bbox": [0.04, 0.88, 0.92, 0.08], "parent_id": "page_1"},
+    {"id": "txt_footer", "type": "text", "bbox": [0.1, 0.9, 0.5, 0.04], "parent_id": "footer_1", "label": "© 2026"}
+  ]
+}

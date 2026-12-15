@@ -1,7 +1,8 @@
 """Deterministic layout planner: validated IR → lxml DOM tree with Tailwind layout classes (F-050–F-057).
 
 Every node is a ``div`` carrying ``data-ir-id`` / ``data-ir-type`` (or ``data-synthetic="true"`` for
-implicit groups), a ``data-layout`` kind and a ``class`` attribute. No text is emitted at this stage.
+implicit groups), a ``data-layout`` kind and a ``class`` attribute. No text nodes are emitted at this stage; ``data-bbox``,
+``data-label`` and ``data-tag`` carry IR metadata for the accessibility pass.
 """
 
 from __future__ import annotations
@@ -258,6 +259,13 @@ class _Planner:
         if node.element is not None:
             div.set("data-ir-id", node.element.id)
             div.set("data-ir-type", ElementType(node.element.type).value)
+            # Metadata carried for the P3 accessibility pass (no text nodes are emitted here).
+            bb = node.element.bbox
+            div.set("data-bbox", f"{bb.x:.4f},{bb.y:.4f},{bb.w:.4f},{bb.h:.4f}")
+            if node.element.label:
+                div.set("data-label", node.element.label)
+            if node.element.functional_tag:
+                div.set("data-tag", node.element.functional_tag)
         else:
             div.set("data-synthetic", "true")
         layout = node.kind if node.kind != "band" else ("band-grid" if node.grid else "band-flex")

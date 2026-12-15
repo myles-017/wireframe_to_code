@@ -13,3 +13,6 @@ web/dist/
 reviews/p5_preview/
 reviews/p6_preview/
 reviews/p7_preview/
+reviews/p8_preview/
+web/generated/S*.tsx
+web/generated/S*_sketch.*

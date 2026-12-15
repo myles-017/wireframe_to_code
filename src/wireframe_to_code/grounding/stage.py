@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from wireframe_to_code.config import AppConfig
-from wireframe_to_code.grounding.parser import parse_draft_elements
+from wireframe_to_code.grounding.parser import GroundingParseError, parse_draft_elements
 from wireframe_to_code.grounding.prompt import GROUNDING_SYSTEM_PROMPT, build_grounding_prompt
 from wireframe_to_code.grounding.schema import grounding_response_schema
 from wireframe_to_code.pipeline.contracts import DraftElements, PreprocessedImage
@@ -43,11 +43,16 @@ def ground(
 
     purpose: CallPurpose = "schema_reprompt" if error_report is not None else "initial"
     call_result = client.call(request, purpose=purpose, budget=call_budget)
-    parsed = parse_draft_elements(call_result.response.text)
+    try:
+        parsed = parse_draft_elements(call_result.response.text)
+    except GroundingParseError as exc:
+        exc.call_result = call_result
+        raise
 
     return DraftElements(
         elements=[el.model_dump(mode="python") for el in parsed.elements],
         raw_text=call_result.response.text,
+        aspect_ratio=image.original_aspect_ratio,
         model_id=call_result.serving_model_id,
         provider=call_result.serving_provider,
         call_result=call_result,

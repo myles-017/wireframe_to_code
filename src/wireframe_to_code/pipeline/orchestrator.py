@@ -10,6 +10,7 @@ from typing import Any
 from wireframe_to_code.config import AppConfig
 from wireframe_to_code.pipeline.contracts import (
     A11yStage,
+    DraftElements,
     EmitterStage,
     GrounderStage,
     IRBuilderStage,
@@ -38,12 +39,37 @@ from wireframe_to_code.providers.chain import CallBudgetTracker, ChainCallResult
 from wireframe_to_code.providers.registry import ProviderRegistry
 
 
+def _parse_error_report(exc: Exception) -> dict[str, Any]:
+    """Convert an unrecoverable GroundingParseError into a machine-readable ErrorReport dict."""
+    return {
+        "valid": False,
+        "violation_count": 1,
+        "violations": [
+            {
+                "rule": "json_parse",
+                "element_id": None,
+                "message": str(exc),
+                "details": {"reason": getattr(exc, "reason", "parse_error")},
+            }
+        ],
+    }
+
+
 class IRSchemaExhaustedError(RuntimeError):
     """Raised when IR validation still fails after exhausting schema re-prompts."""
 
-    def __init__(self, message: str, error_report: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        error_report: dict[str, Any] | None = None,
+        *,
+        attempts: int = 0,
+        call_records: list[ChainCallResult] | None = None,
+    ) -> None:
         super().__init__(message)
         self.error_report = error_report
+        self.attempts = attempts
+        self.call_records = call_records or []
 
 
 class Pipeline:
@@ -55,6 +81,7 @@ class Pipeline:
         *,
         registry: ProviderRegistry | None = None,
         model_client: ModelChainClient | None = None,
+        use_stub_grounder: bool = False,
         use_model_client_in_stub: bool = False,
         preprocessor: PreprocessorStage | None = None,
         grounder: GrounderStage | None = None,
@@ -70,18 +97,86 @@ class Pipeline:
         self.config = config or AppConfig()
         self.registry = registry or ProviderRegistry.default()
         self._custom_model_client = model_client
+        self._use_stub_grounder = use_stub_grounder
         self._use_model_client_in_stub = use_model_client_in_stub
 
-        self.preprocessor: PreprocessorStage = preprocessor or StubPreprocessorStage()
+        if preprocessor is None:
+            from wireframe_to_code.preprocess.pipeline import ImagePreprocessorStage
+
+            preprocessor = ImagePreprocessorStage()
+        if ocr is None:
+            from wireframe_to_code.ocr.engines import OCRChannelStage
+
+            ocr = OCRChannelStage()
+        if ir_builder is None:
+            from wireframe_to_code.fusion.stage import FusionIRBuilderStage
+
+            ir_builder = FusionIRBuilderStage()
+        if ir_validator is None:
+            from wireframe_to_code.ir.stage import SchemaIRValidatorStage
+
+            ir_validator = SchemaIRValidatorStage()
+        if layout_planner is None:
+            from wireframe_to_code.layout.stage import LxmlLayoutPlannerStage
+
+            layout_planner = LxmlLayoutPlannerStage()
+        if a11y is None:
+            from wireframe_to_code.a11y.stage import RuleA11yStage
+
+            a11y = RuleA11yStage()
+        if emitter is None:
+            from wireframe_to_code.emit.stage import RuleEmitterStage
+
+            emitter = RuleEmitterStage()
+
+        self.preprocessor: PreprocessorStage = preprocessor
         self._custom_grounder = grounder
-        self.ocr: OCRStage = ocr or StubOCRStage()
-        self.ir_builder: IRBuilderStage = ir_builder or StubIRBuilderStage()
-        self.ir_validator: IRValidatorStage = ir_validator or StubIRValidatorStage()
-        self.layout_planner: LayoutPlannerStage = layout_planner or StubLayoutPlannerStage()
-        self.a11y: A11yStage = a11y or StubA11yStage()
-        self.emitter: EmitterStage = emitter or StubEmitterStage()
+        self.ocr: OCRStage = ocr
+        self.ir_builder: IRBuilderStage = ir_builder
+        self.ir_validator: IRValidatorStage = ir_validator
+        self.layout_planner: LayoutPlannerStage = layout_planner
+        self.a11y: A11yStage = a11y
+        self.emitter: EmitterStage = emitter
         self.validator: ValidatorStage = validator or StubValidatorStage()
         self.repairer: RepairStage = repairer or StubRepairStage()
+
+    @classmethod
+    def stubbed(
+        cls,
+        config: AppConfig | None = None,
+        *,
+        registry: ProviderRegistry | None = None,
+        model_client: ModelChainClient | None = None,
+        use_model_client_in_stub: bool = False,
+        preprocessor: PreprocessorStage | None = None,
+        grounder: GrounderStage | None = None,
+        ocr: OCRStage | None = None,
+        ir_builder: IRBuilderStage | None = None,
+        ir_validator: IRValidatorStage | None = None,
+        layout_planner: LayoutPlannerStage | None = None,
+        a11y: A11yStage | None = None,
+        emitter: EmitterStage | None = None,
+        validator: ValidatorStage | None = None,
+        repairer: RepairStage | None = None,
+    ) -> Pipeline:
+        """Create a Pipeline with all stages stubbed by default (F-001 swappability helper)."""
+        return cls(
+            config=config,
+            registry=registry,
+            model_client=model_client,
+            use_stub_grounder=True,
+            use_model_client_in_stub=use_model_client_in_stub,
+            preprocessor=preprocessor or StubPreprocessorStage(),
+            grounder=grounder,
+            ocr=ocr or StubOCRStage(),
+            ir_builder=ir_builder or StubIRBuilderStage(),
+            ir_validator=ir_validator or StubIRValidatorStage(),
+            layout_planner=layout_planner or StubLayoutPlannerStage(),
+            a11y=a11y or StubA11yStage(),
+            emitter=emitter or StubEmitterStage(),
+            validator=validator or StubValidatorStage(),
+            repairer=repairer or StubRepairStage(),
+        )
 
     def _resolve_grounder(
         self,
@@ -94,10 +189,14 @@ class Pipeline:
             client = self._custom_model_client
         else:
             client = ModelChainClient(cfg.provider_chain, registry=self.registry)
-        return StubGrounderStage(
-            model_client=client,
-            use_model_client=self._use_model_client_in_stub,
-        )
+        if self._use_stub_grounder:
+            return StubGrounderStage(
+                model_client=client,
+                use_model_client=self._use_model_client_in_stub,
+            )
+        from wireframe_to_code.grounding.stage import VisionGroundingStage
+
+        return VisionGroundingStage(client=client)
 
     def _run_synthesis_and_validation(
         self,
@@ -171,8 +270,12 @@ class Pipeline:
             )
         )
 
-        # 2. Parallel perception: Vision LLM || OCR
+        # 2. Parallel perception: Vision LLM || OCR (OCR runs once and is reused on re-prompts)
+        from wireframe_to_code.grounding.parser import GroundingParseError
+
         t0 = time.perf_counter()
+        draft: DraftElements | None = None
+        parse_error: GroundingParseError | None = None
         with ThreadPoolExecutor(max_workers=2) as pool:
             ground_future = pool.submit(
                 grounder.run,
@@ -182,69 +285,117 @@ class Pipeline:
                 call_budget=budget,
             )
             ocr_future = pool.submit(self.ocr.run, preprocessed, cfg)
-            draft = ground_future.result()
             ocr_result = ocr_future.result()
-        if draft.call_result is not None:
-            call_records.append(draft.call_result)
-        traces.append(
-            StageTrace(
-                stage="perception_parallel",
-                duration_ms=(time.perf_counter() - t0) * 1000.0,
-                details={"model_id": draft.model_id, "provider": draft.provider},
-            )
-        )
-
-        # 3. Fusion, post-processing, and bounded schema validation (<= 2 re-prompts)
-        validated_ir: dict[str, Any] | None = None
-        last_error_report: dict[str, Any] | None = None
-        for attempt in range(cfg.budgets.max_schema_reprompts + 1):
-            t0 = time.perf_counter()
-            candidate = self.ir_builder.run(draft, ocr_result, cfg)
-            traces.append(
-                StageTrace(
-                    stage="ir_builder",
-                    duration_ms=(time.perf_counter() - t0) * 1000.0,
-                    details={"attempt": attempt},
-                )
-            )
-
-            t0 = time.perf_counter()
-            validation = self.ir_validator.run(candidate, cfg)
-            traces.append(
-                StageTrace(
-                    stage="ir_validator",
-                    duration_ms=(time.perf_counter() - t0) * 1000.0,
-                    status="ok" if validation.valid else "failed",
-                    details={"attempt": attempt, "valid": validation.valid},
-                )
-            )
-            if validation.valid and validation.ir is not None:
-                validated_ir = validation.ir
-                break
-
-            last_error_report = validation.error_report
-            if attempt >= cfg.budgets.max_schema_reprompts:
-                raise IRSchemaExhaustedError(
-                    "IR schema validation failed after exhausting schema re-prompts.",
-                    error_report=last_error_report,
-                )
-
-            t0 = time.perf_counter()
-            draft = grounder.run(
-                preprocessed,
-                cfg,
-                error_report=last_error_report,
-                call_budget=budget,
-            )
+            try:
+                draft = ground_future.result()
+            except GroundingParseError as exc:
+                parse_error = exc
+        if draft is not None:
             if draft.call_result is not None:
                 call_records.append(draft.call_result)
             traces.append(
                 StageTrace(
-                    stage="ground_reprompt",
+                    stage="perception_parallel",
                     duration_ms=(time.perf_counter() - t0) * 1000.0,
-                    details={"attempt": attempt + 1, "model_id": draft.model_id},
+                    details={
+                        "model_id": draft.model_id,
+                        "provider": draft.provider,
+                        "ocr_engine": ocr_result.engine,
+                    },
                 )
             )
+        else:
+            assert parse_error is not None
+            if parse_error.call_result is not None:
+                call_records.append(parse_error.call_result)
+            traces.append(
+                StageTrace(
+                    stage="perception_parallel",
+                    duration_ms=(time.perf_counter() - t0) * 1000.0,
+                    status="failed",
+                    details={
+                        "parse_error": parse_error.reason,
+                        "ocr_engine": ocr_result.engine,
+                    },
+                )
+            )
+
+        # 3. Fusion, post-processing, and bounded schema validation (<= 2 re-prompts, F-047)
+        validated_ir: dict[str, Any] | None = None
+        last_error_report: dict[str, Any] | None = None
+        for attempt in range(cfg.budgets.max_schema_reprompts + 1):
+            if draft is None:
+                assert parse_error is not None
+                last_error_report = _parse_error_report(parse_error)
+            else:
+                t0 = time.perf_counter()
+                candidate = self.ir_builder.run(draft, ocr_result, cfg)
+                traces.append(
+                    StageTrace(
+                        stage="ir_builder",
+                        duration_ms=(time.perf_counter() - t0) * 1000.0,
+                        details={"attempt": attempt},
+                    )
+                )
+
+                t0 = time.perf_counter()
+                validation = self.ir_validator.run(candidate, cfg)
+                traces.append(
+                    StageTrace(
+                        stage="ir_validator",
+                        duration_ms=(time.perf_counter() - t0) * 1000.0,
+                        status="ok" if validation.valid else "failed",
+                        details={"attempt": attempt, "valid": validation.valid},
+                    )
+                )
+                if validation.valid and validation.ir is not None:
+                    validated_ir = validation.ir
+                    break
+
+                last_error_report = validation.error_report
+
+            if attempt >= cfg.budgets.max_schema_reprompts:
+                raise IRSchemaExhaustedError(
+                    "IR schema validation failed after exhausting schema re-prompts.",
+                    error_report=last_error_report,
+                    attempts=attempt + 1,
+                    call_records=call_records,
+                )
+
+            t0 = time.perf_counter()
+            draft = None
+            parse_error = None
+            try:
+                draft = grounder.run(
+                    preprocessed,
+                    cfg,
+                    error_report=last_error_report,
+                    call_budget=budget,
+                )
+            except GroundingParseError as exc:
+                parse_error = exc
+            if draft is not None:
+                if draft.call_result is not None:
+                    call_records.append(draft.call_result)
+                traces.append(
+                    StageTrace(
+                        stage="ground_reprompt",
+                        duration_ms=(time.perf_counter() - t0) * 1000.0,
+                        details={"attempt": attempt + 1, "model_id": draft.model_id},
+                    )
+                )
+            else:
+                assert parse_error is not None
+                if parse_error.call_result is not None:
+                    call_records.append(parse_error.call_result)
+                traces.append(
+                    StageTrace(
+                        stage="ground_reprompt",
+                        duration_ms=(time.perf_counter() - t0) * 1000.0,
+                        status="failed",
+                        details={"attempt": attempt + 1, "parse_error": parse_error.reason},
+                    )
+                )
 
         assert validated_ir is not None
 

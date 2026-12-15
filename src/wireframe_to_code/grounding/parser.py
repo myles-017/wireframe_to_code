@@ -20,10 +20,18 @@ _OPEN_FENCE_RE = re.compile(r"```(?:json|JSON)?\s*\n?", flags=re.DOTALL)
 class GroundingParseError(ValueError):
     """Base error raised when raw Vision-LLM output cannot be parsed into DraftGroundingOutput."""
 
-    def __init__(self, message: str, *, raw_text: str, reason: str) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        raw_text: str,
+        reason: str,
+        call_result: Any | None = None,
+    ) -> None:
         super().__init__(message)
         self.raw_text = raw_text
         self.reason = reason
+        self.call_result = call_result
 
 
 class JSONRecoveryError(GroundingParseError):

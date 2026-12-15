@@ -26,6 +26,7 @@ class DraftElements(BaseModel):
 
     elements: list[dict[str, Any]] = Field(default_factory=list)
     raw_text: str = ""
+    aspect_ratio: float | None = None
     model_id: str | None = None
     provider: str | None = None
     call_result: ChainCallResult | None = None

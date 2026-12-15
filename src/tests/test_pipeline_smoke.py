@@ -30,7 +30,7 @@ class CustomLayoutPlanner:
 
 
 def test_pipeline_runs_end_to_end_with_stubs() -> None:
-    pipeline = Pipeline()
+    pipeline = Pipeline.stubbed()
     result = pipeline.run(FIXTURE_IMAGE)
 
     assert result.validation_report.passed is True
@@ -50,7 +50,7 @@ def test_pipeline_runs_end_to_end_with_stubs() -> None:
 
 
 def test_individual_stage_can_be_swapped() -> None:
-    pipeline = Pipeline(layout_planner=CustomLayoutPlanner(), emitter=CustomEmitter())
+    pipeline = Pipeline.stubbed(layout_planner=CustomLayoutPlanner(), emitter=CustomEmitter())
     result = pipeline.run(FIXTURE_IMAGE)
     assert result.tsx_code == "export const Custom = () => <main />;"
 
@@ -73,7 +73,7 @@ def test_provider_swap_needs_config_change_only() -> None:
             }
         }
     )
-    pipeline = Pipeline(config=base_cfg, registry=registry, use_model_client_in_stub=True)
+    pipeline = Pipeline.stubbed(config=base_cfg, registry=registry, use_model_client_in_stub=True)
 
     res_a = pipeline.run(FIXTURE_IMAGE)
     assert res_a.call_records[0].serving_provider == "dummy_a"
@@ -101,7 +101,7 @@ def test_provider_swap_needs_config_change_only() -> None:
 
 
 def test_per_request_config_override_flows_through_pipeline() -> None:
-    pipeline = Pipeline()
+    pipeline = Pipeline.stubbed()
     res = pipeline.run(
         FIXTURE_IMAGE,
         config_override={"ir_validation": {"min_box_area_ratio": 0.03}},

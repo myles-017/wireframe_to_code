@@ -108,10 +108,11 @@ class FusionIRBuilderStage:
         ocr: OCRResult,
         config: AppConfig,
     ) -> CandidateIR:
+        aspect = draft.aspect_ratio if draft.aspect_ratio is not None else self.aspect_ratio
         candidate, _ = build_candidate_ir(
             draft,
             ocr,
             config=config,
-            aspect_ratio=self.aspect_ratio,
+            aspect_ratio=aspect,
         )
         return candidate

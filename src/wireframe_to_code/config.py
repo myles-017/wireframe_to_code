@@ -194,11 +194,46 @@ class BudgetConfig(StrictConfigModel):
 
 
 class PreprocessConfig(StrictConfigModel):
-    """Thresholds for sketch image preprocessing (P5)."""
+    """Thresholds for sketch image preprocessing (P5, Q#5, F-010–F-014)."""
 
+    # F-010: longest side cap (px)
     max_longest_side_px: int = Field(default=800, gt=0)
-    jpeg_quality: int = Field(default=50, ge=1, le=100)
-    target_max_kb: int = Field(default=200, gt=0)
+    # F-014 / Q#5: JPEG compression with stroke-legibility floor
+    jpeg_quality: int = Field(default=70, ge=1, le=100)
+    min_jpeg_quality: int = Field(default=50, ge=1, le=100)
+    jpeg_quality_step: int = Field(default=5, ge=1, le=50)
+    target_max_bytes: int = Field(default=200_000, gt=0)
+    # F-012: adaptive thresholding & contrast normalization
+    threshold_mode: Literal["soft", "binary"] = "soft"
+    adaptive_block_size: int = Field(default=31, ge=3)
+    adaptive_c: float = Field(default=12.0)
+    denoise_blur_kernel: int = Field(default=3, ge=0)
+    # F-011: crop to drawn area
+    crop_enabled: bool = True
+    crop_padding_ratio: float = Field(default=0.015, ge=0.0, le=0.25)
+    crop_min_component_area_px: int = Field(default=8, ge=1)
+    crop_min_component_area_ratio: float = Field(default=2e-5, ge=0.0, le=0.1)
+    crop_min_content_ratio: float = Field(default=0.0001, ge=0.0, le=1.0)
+    crop_border_ignore_ratio: float = Field(default=0.015, ge=0.0, le=0.15)
+    crop_table_dark_delta: float = Field(default=35.0, ge=0.0, le=255.0)
+    crop_table_max_area_ratio: float = Field(default=0.35, ge=0.0, le=1.0)
+    crop_table_band_ratio: float = Field(default=0.12, gt=0.0, le=0.5)
+    # F-013: unsharp masking to restore thin strokes
+    unsharp_sigma: float = Field(default=1.0, gt=0.0)
+    unsharp_amount: float = Field(default=1.2, ge=0.0)
+    unsharp_threshold: int = Field(default=3, ge=0, le=255)
+
+    @model_validator(mode="after")
+    def _validate_preprocess(self) -> "PreprocessConfig":
+        if self.min_jpeg_quality > self.jpeg_quality:
+            raise ValueError("min_jpeg_quality must be <= jpeg_quality")
+        if self.adaptive_block_size % 2 == 0:
+            raise ValueError("adaptive_block_size must be an odd integer >= 3")
+        if self.denoise_blur_kernel != 0 and (
+            self.denoise_blur_kernel < 3 or self.denoise_blur_kernel % 2 == 0
+        ):
+            raise ValueError("denoise_blur_kernel must be 0 or an odd integer >= 3")
+        return self
 
 
 class IRValidationConfig(StrictConfigModel):

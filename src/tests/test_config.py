@@ -27,6 +27,10 @@ def test_default_config_contains_q13_chain_and_thresholds() -> None:
     assert cfg.budgets.max_repair_patches == 1
     assert cfg.budgets.max_total_semantic_calls == 4
     assert cfg.preprocess.max_longest_side_px == 800
+    assert cfg.preprocess.jpeg_quality == 70
+    assert cfg.preprocess.min_jpeg_quality == 50
+    assert cfg.preprocess.target_max_bytes == 200_000
+    assert cfg.preprocess.threshold_mode == "soft"
     assert cfg.ir_validation.max_tree_depth == 4
     assert cfg.ir_validation.min_box_area_ratio == pytest.approx(0.001)
     assert cfg.provider_chain.cooldowns.rate_limit_seconds == pytest.approx(60.0)

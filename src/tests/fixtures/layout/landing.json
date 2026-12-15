@@ -1,0 +1,62 @@
+{
+  "description": "Nested header padding/alignment, image band with synthetic right-hand stack",
+  "ir_ref": "../ir/synthetic_landing.json",
+  "expected": {
+    "id": "page_1",
+    "layout": "stack",
+    "class": "flex flex-col gap-4 p-4 w-full min-h-screen",
+    "children": [
+      {
+        "id": "header_1",
+        "layout": "stack",
+        "class": "flex flex-col p-2 w-full",
+        "children": [
+          {
+            "id": "nav_1",
+            "layout": "leaf",
+            "class": "w-7/12 self-end",
+            "children": []
+          }
+        ]
+      },
+      {
+        "synthetic": true,
+        "layout": "band-grid",
+        "class": "grid grid-cols-1 md:grid-cols-2 gap-4 w-full",
+        "children": [
+          {
+            "id": "hero_img_1",
+            "layout": "leaf",
+            "class": "aspect-video",
+            "children": []
+          },
+          {
+            "synthetic": true,
+            "layout": "stack",
+            "class": "flex flex-col gap-6",
+            "children": [
+              {
+                "id": "hero_heading_1",
+                "layout": "leaf",
+                "class": "w-full",
+                "children": []
+              },
+              {
+                "id": "hero_text_1",
+                "layout": "leaf",
+                "class": "w-full",
+                "children": []
+              },
+              {
+                "id": "cta_btn_1",
+                "layout": "leaf",
+                "class": "w-1/2",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

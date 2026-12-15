@@ -1,0 +1,77 @@
+{
+  "description": "F-051 vertical stack of full-width sections",
+  "ir": {
+    "aspect_ratio": 1.0,
+    "elements": [
+      {
+        "id": "page_1",
+        "type": "page",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "parent_id": null
+      },
+      {
+        "id": "header_1",
+        "type": "header",
+        "bbox": [
+          0.05,
+          0.04,
+          0.9,
+          0.1
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_1",
+        "type": "card",
+        "bbox": [
+          0.05,
+          0.2,
+          0.9,
+          0.5
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "footer_1",
+        "type": "footer",
+        "bbox": [
+          0.05,
+          0.8,
+          0.9,
+          0.1
+        ],
+        "parent_id": "page_1"
+      }
+    ]
+  },
+  "expected": {
+    "id": "page_1",
+    "layout": "stack",
+    "class": "flex flex-col gap-6 p-4 w-full min-h-screen",
+    "children": [
+      {
+        "id": "header_1",
+        "layout": "leaf",
+        "class": "w-full",
+        "children": []
+      },
+      {
+        "id": "card_1",
+        "layout": "leaf",
+        "class": "w-full",
+        "children": []
+      },
+      {
+        "id": "footer_1",
+        "layout": "leaf",
+        "class": "w-full",
+        "children": []
+      }
+    ]
+  }
+}

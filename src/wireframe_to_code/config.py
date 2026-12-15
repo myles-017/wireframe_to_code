@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _ENV_VAR_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
@@ -204,9 +204,9 @@ class PreprocessConfig(StrictConfigModel):
 class IRValidationConfig(StrictConfigModel):
     """Thresholds for IR post-processing and geometric checks (P1, P7)."""
 
-    min_box_area_ratio: float = Field(default=0.10, ge=0.0, le=1.0)
+    min_box_area_ratio: float = Field(default=0.001, ge=0.0, le=1.0)
     max_tree_depth: int = Field(default=4, ge=1)
-    parent_containment_tolerance: float = Field(default=0.05, ge=0.0, le=1.0)
+    parent_containment_tolerance: float = Field(default=0.03, ge=0.0, le=1.0)
     sibling_overlap_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
 
 
@@ -220,9 +220,32 @@ class OCRFusionConfig(StrictConfigModel):
 class LayoutConfig(StrictConfigModel):
     """Grid and viewport settings for deterministic layout planning and rendering (P2, P9)."""
 
+    # Q#3 — coarse grid: horizontal snapping to N columns (Tailwind fractions need N=12).
     grid_columns: int = Field(default=12, ge=1)
+    # Q#3 — spacing tiers: gap fraction <= bound[i] maps to token[i]; above the last bound → token[-1].
+    spacing_tier_bounds: list[float] = Field(default_factory=lambda: [0.01, 0.03, 0.06, 0.10])
+    spacing_tier_tokens: list[int] = Field(default_factory=lambda: [1, 2, 4, 6, 8])
+    # Two boxes share a row when vertical overlap > ratio * min(height) (F-050).
+    row_overlap_ratio: float = Field(default=0.5, ge=0.0, le=1.0)
+    # Band → Grid when snapped column widths and gutters each differ by <= this many columns (F-052).
+    uniform_span_tolerance: int = Field(default=1, ge=0)
+    # Leaf images: pixel aspect >= video_min → aspect-video; >= square_min → aspect-square.
+    aspect_video_min: float = Field(default=1.5, gt=0.0)
+    aspect_square_min: float = Field(default=0.75, gt=0.0)
+    # Q#4 — responsive collapse breakpoint and render viewports (width, height).
+    breakpoint: str = Field(default="md", min_length=1)
+    breakpoint_px: int = Field(default=768, ge=1)
     desktop_viewport: tuple[int, int] = (1280, 800)
     mobile_viewport: tuple[int, int] = (375, 812)
+
+    @model_validator(mode="after")
+    def _check_tiers(self) -> "LayoutConfig":
+        bounds = self.spacing_tier_bounds
+        if len(self.spacing_tier_tokens) != len(bounds) + 1:
+            raise ValueError("spacing_tier_tokens must have exactly one more entry than spacing_tier_bounds")
+        if any(b2 <= b1 for b1, b2 in zip(bounds, bounds[1:])):
+            raise ValueError("spacing_tier_bounds must be strictly ascending")
+        return self
 
 
 class ValidationConfig(StrictConfigModel):

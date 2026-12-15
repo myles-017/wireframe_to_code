@@ -28,7 +28,7 @@ def test_default_config_contains_q13_chain_and_thresholds() -> None:
     assert cfg.budgets.max_total_semantic_calls == 4
     assert cfg.preprocess.max_longest_side_px == 800
     assert cfg.ir_validation.max_tree_depth == 4
-    assert cfg.ir_validation.min_box_area_ratio == pytest.approx(0.10)
+    assert cfg.ir_validation.min_box_area_ratio == pytest.approx(0.001)
     assert cfg.provider_chain.cooldowns.rate_limit_seconds == pytest.approx(60.0)
     assert cfg.provider_chain.cooldowns.server_error_seconds == pytest.approx(30.0)
     assert cfg.provider_chain.cooldowns.timeout_seconds == pytest.approx(30.0)
@@ -66,7 +66,7 @@ def test_with_overrides_does_not_mutate_base_config() -> None:
         }
     )
     assert base.ir_validation.max_tree_depth == 4
-    assert base.ir_validation.min_box_area_ratio == pytest.approx(0.10)
+    assert base.ir_validation.min_box_area_ratio == pytest.approx(0.001)
     assert base.provider_chain.direction == "strong_to_weak"
 
     assert updated.ir_validation.max_tree_depth == 6

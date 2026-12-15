@@ -1,0 +1,101 @@
+{
+  "description": "F-052 uniform columns -> grid, inside synthetic wrapper",
+  "ir": {
+    "aspect_ratio": 1.0,
+    "elements": [
+      {
+        "id": "page_1",
+        "type": "page",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "parent_id": null
+      },
+      {
+        "id": "heading_1",
+        "type": "heading",
+        "bbox": [
+          0.05,
+          0.05,
+          0.9,
+          0.1
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_1",
+        "type": "card",
+        "bbox": [
+          0.05,
+          0.25,
+          0.25,
+          0.4
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_2",
+        "type": "card",
+        "bbox": [
+          0.375,
+          0.25,
+          0.25,
+          0.4
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_3",
+        "type": "card",
+        "bbox": [
+          0.7,
+          0.25,
+          0.25,
+          0.4
+        ],
+        "parent_id": "page_1"
+      }
+    ]
+  },
+  "expected": {
+    "id": "page_1",
+    "layout": "stack",
+    "class": "flex flex-col gap-8 p-4 w-full min-h-screen",
+    "children": [
+      {
+        "id": "heading_1",
+        "layout": "leaf",
+        "class": "w-full",
+        "children": []
+      },
+      {
+        "synthetic": true,
+        "layout": "band-grid",
+        "class": "grid grid-cols-1 md:grid-cols-3 gap-6 w-full",
+        "children": [
+          {
+            "id": "card_1",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          },
+          {
+            "id": "card_2",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          },
+          {
+            "id": "card_3",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

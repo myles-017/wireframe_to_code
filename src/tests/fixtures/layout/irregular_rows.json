@@ -1,0 +1,125 @@
+{
+  "description": "F-050 scrambled input, jittered rows; ordered by x within each row",
+  "ir": {
+    "aspect_ratio": 1.0,
+    "elements": [
+      {
+        "id": "page_1",
+        "type": "page",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "parent_id": null
+      },
+      {
+        "id": "text_2",
+        "type": "text",
+        "bbox": [
+          0.55,
+          0.32,
+          0.4,
+          0.2
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "btn_c",
+        "type": "button",
+        "bbox": [
+          0.75,
+          0.11,
+          0.2,
+          0.07
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "text_1",
+        "type": "text",
+        "bbox": [
+          0.05,
+          0.3,
+          0.4,
+          0.25
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "btn_b",
+        "type": "button",
+        "bbox": [
+          0.45,
+          0.12,
+          0.15,
+          0.08
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "btn_a",
+        "type": "button",
+        "bbox": [
+          0.05,
+          0.1,
+          0.35,
+          0.1
+        ],
+        "parent_id": "page_1"
+      }
+    ]
+  },
+  "expected": {
+    "id": "page_1",
+    "layout": "stack",
+    "class": "flex flex-col gap-8 px-4 py-6 w-full min-h-screen",
+    "children": [
+      {
+        "synthetic": true,
+        "layout": "band-flex",
+        "class": "flex flex-col md:flex-row md:items-start gap-4 w-full",
+        "children": [
+          {
+            "id": "btn_a",
+            "layout": "leaf",
+            "class": "md:flex-1",
+            "children": []
+          },
+          {
+            "id": "btn_b",
+            "layout": "leaf",
+            "class": "md:w-1/6",
+            "children": []
+          },
+          {
+            "id": "btn_c",
+            "layout": "leaf",
+            "class": "md:w-1/4",
+            "children": []
+          }
+        ]
+      },
+      {
+        "synthetic": true,
+        "layout": "band-grid",
+        "class": "grid grid-cols-1 md:grid-cols-2 gap-8 w-full",
+        "children": [
+          {
+            "id": "text_1",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          },
+          {
+            "id": "text_2",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

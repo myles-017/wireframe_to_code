@@ -108,7 +108,7 @@ def test_per_request_config_override_flows_through_pipeline() -> None:
     )
     assert res.ir is not None
     assert res.ir["min_box_area_ratio"] == pytest.approx(0.03)
-    assert pipeline.config.ir_validation.min_box_area_ratio == pytest.approx(0.10)
+    assert pipeline.config.ir_validation.min_box_area_ratio == pytest.approx(0.001)
 
 
 def test_smoke_live_cli_reports_missing_env_vars_cleanly(
@@ -124,3 +124,80 @@ def test_smoke_live_cli_reports_missing_env_vars_cleanly(
     assert code == 1
     assert "GEMINI_API_KEY" in captured.err
     assert "OPENROUTER_API_KEY" in captured.err
+
+
+def test_smoke_live_unpinned_fails_over_within_same_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from wireframe_to_code.providers.base import ProviderServerError, VisionRequest
+    from wireframe_to_code.smoke_live import run_smoke_calls
+
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-gemini")
+    called: list[str] = []
+
+    def gemini_responder(req: VisionRequest, model: ModelConfig) -> str | Exception:
+        called.append(model.model_id)
+        if model.model_id == "gemini-4-hydrogen":
+            return ProviderServerError("503 unavailable", provider="gemini", model_id=model.model_id, status_code=503)
+        return "gemini backup ok"
+
+    def openrouter_responder(req: VisionRequest, model: ModelConfig) -> str:
+        called.append(model.model_id)
+        return "should not run"
+
+    reg = ProviderRegistry(
+        {
+            "gemini": FakeProvider(provider_name="gemini", responder=gemini_responder),
+            "openrouter": FakeProvider(provider_name="openrouter", responder=openrouter_responder),
+        }
+    )
+    results = run_smoke_calls(providers=["gemini"], image_path=FIXTURE_IMAGE, registry=reg)
+
+    assert len(results) == 1
+    assert results[0].serving_model_id == "gemini-3.8-flash"
+    assert results[0].failover_count == 1
+    assert called == ["gemini-4-hydrogen", "gemini-3.8-flash"]
+
+
+def test_smoke_live_main_catches_chain_exhausted_and_continues_to_next_provider(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from wireframe_to_code.providers.base import ChainExhaustedError
+
+    def fake_run_smoke_calls(*, providers, image_path, explicit_model=None, **_kwargs):
+        provider = list(providers)[0]
+        if provider == "gemini":
+            raise ChainExhaustedError("All Gemini models returned 503")
+        from wireframe_to_code.providers.base import VisionResponse
+        from wireframe_to_code.providers.chain import ChainCallResult, ModelAttemptRecord
+
+        return [
+            ChainCallResult(
+                purpose="initial",
+                response=VisionResponse(
+                    text="openrouter ok",
+                    model_id="google/gemma-4-31b-it:free",
+                    provider="openrouter",
+                    latency_ms=10.0,
+                ),
+                serving_model_id="google/gemma-4-31b-it:free",
+                serving_provider="openrouter",
+                failover_count=0,
+                attempts=[
+                    ModelAttemptRecord(
+                        model_id="google/gemma-4-31b-it:free",
+                        provider="openrouter",
+                        succeeded=True,
+                    )
+                ],
+            )
+        ]
+
+    monkeypatch.setattr("wireframe_to_code.smoke_live.run_smoke_calls", fake_run_smoke_calls)
+    code = smoke_main(["--provider", "both", "--image", str(FIXTURE_IMAGE)])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "[gemini] FAILED: All Gemini models returned 503" in captured.err
+    assert "[openrouter] OK | model=google/gemma-4-31b-it:free" in captured.out

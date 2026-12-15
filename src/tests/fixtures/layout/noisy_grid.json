@@ -1,0 +1,101 @@
+{
+  "description": "F-056 hand-jittered copy of grid.json; must yield the identical tree",
+  "ir": {
+    "aspect_ratio": 1.0,
+    "elements": [
+      {
+        "id": "page_1",
+        "type": "page",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "parent_id": null
+      },
+      {
+        "id": "heading_1",
+        "type": "heading",
+        "bbox": [
+          0.053,
+          0.047,
+          0.894,
+          0.104
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_1",
+        "type": "card",
+        "bbox": [
+          0.047,
+          0.253,
+          0.255,
+          0.396
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_2",
+        "type": "card",
+        "bbox": [
+          0.372,
+          0.246,
+          0.247,
+          0.407
+        ],
+        "parent_id": "page_1"
+      },
+      {
+        "id": "card_3",
+        "type": "card",
+        "bbox": [
+          0.703,
+          0.251,
+          0.244,
+          0.398
+        ],
+        "parent_id": "page_1"
+      }
+    ]
+  },
+  "expected": {
+    "id": "page_1",
+    "layout": "stack",
+    "class": "flex flex-col gap-8 p-4 w-full min-h-screen",
+    "children": [
+      {
+        "id": "heading_1",
+        "layout": "leaf",
+        "class": "w-full",
+        "children": []
+      },
+      {
+        "synthetic": true,
+        "layout": "band-grid",
+        "class": "grid grid-cols-1 md:grid-cols-3 gap-6 w-full",
+        "children": [
+          {
+            "id": "card_1",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          },
+          {
+            "id": "card_2",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          },
+          {
+            "id": "card_3",
+            "layout": "leaf",
+            "class": "",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

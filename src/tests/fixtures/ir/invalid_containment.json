@@ -1,0 +1,92 @@
+{
+  "aspect_ratio": 1.5,
+  "elements": [
+    {
+      "id": "page_1",
+      "type": "page",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "parent_id": null
+    },
+    {
+      "id": "header_1",
+      "type": "header",
+      "functional_tag": "banner",
+      "bbox": [
+        0.04,
+        0.04,
+        0.92,
+        0.12
+      ],
+      "parent_id": "page_1"
+    },
+    {
+      "id": "nav_1",
+      "type": "nav",
+      "functional_tag": "navigation",
+      "bbox": [
+        0.45,
+        0.06,
+        0.48,
+        0.3
+      ],
+      "parent_id": "header_1",
+      "label": "Home | Features | Pricing"
+    },
+    {
+      "id": "hero_img_1",
+      "type": "image",
+      "functional_tag": "media",
+      "bbox": [
+        0.04,
+        0.2,
+        0.44,
+        0.42
+      ],
+      "parent_id": "page_1"
+    },
+    {
+      "id": "hero_heading_1",
+      "type": "heading",
+      "functional_tag": "primary_heading",
+      "bbox": [
+        0.52,
+        0.22,
+        0.42,
+        0.1
+      ],
+      "parent_id": "page_1",
+      "label": "Synthetic Landing"
+    },
+    {
+      "id": "hero_text_1",
+      "type": "text",
+      "functional_tag": "body_copy",
+      "bbox": [
+        0.52,
+        0.35,
+        0.42,
+        0.14
+      ],
+      "parent_id": "page_1",
+      "label": "Short synthetic copy block"
+    },
+    {
+      "id": "cta_btn_1",
+      "type": "button",
+      "functional_tag": "primary_action",
+      "bbox": [
+        0.52,
+        0.52,
+        0.22,
+        0.08
+      ],
+      "parent_id": "page_1",
+      "label": "Get Started"
+    }
+  ]
+}

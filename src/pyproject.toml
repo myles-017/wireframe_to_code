@@ -12,6 +12,7 @@ dependencies = [
     "httpx",
     "pillow",
     "pyyaml",
+    "lxml",
 ]
 
 [tool.pytest.ini_options]

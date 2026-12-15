@@ -14,7 +14,7 @@ from pathlib import Path
 
 from wireframe_to_code.config import AppConfig
 from wireframe_to_code.env import load_dotenv
-from wireframe_to_code.providers.base import ProviderError, VisionRequest
+from wireframe_to_code.providers.base import ChainExhaustedError, ProviderError, VisionRequest
 from wireframe_to_code.providers.chain import ChainCallResult, ModelChainClient
 from wireframe_to_code.providers.registry import ProviderRegistry
 
@@ -31,13 +31,26 @@ DEFAULT_PROMPT = (
 )
 
 
-def _select_model_id(config: AppConfig, provider: str, explicit_model: str | None) -> str:
+def _build_provider_chain(
+    config: AppConfig,
+    provider: str,
+    explicit_model: str | None,
+):
+    provider_models = [m for m in config.provider_chain.models if m.provider == provider]
+    if not provider_models:
+        raise ValueError(f"No model configured for provider {provider!r}.")
+
     if explicit_model is not None:
-        return explicit_model
-    for model in config.provider_chain.ordered_models():
-        if model.provider == provider:
-            return model.model_id
-    raise ValueError(f"No model configured for provider {provider!r}.")
+        if all(m.model_id != explicit_model for m in provider_models):
+            custom_model = provider_models[0].model_copy(update={"model_id": explicit_model})
+            provider_models = [*provider_models, custom_model]
+        return config.provider_chain.model_copy(
+            update={"models": provider_models, "pinned_model": explicit_model}
+        )
+
+    return config.provider_chain.model_copy(
+        update={"models": provider_models, "pinned_model": None}
+    )
 
 
 def run_smoke_calls(
@@ -49,7 +62,7 @@ def run_smoke_calls(
     config: AppConfig | None = None,
     registry: ProviderRegistry | None = None,
 ) -> list[ChainCallResult]:
-    """Run one pinned image+text request per selected provider."""
+    """Run one image+text request per selected provider (intra-provider failover if unpinned)."""
     if not image_path.is_file():
         raise FileNotFoundError(f"Smoke test image not found: {image_path}")
 
@@ -65,25 +78,7 @@ def run_smoke_calls(
 
     results: list[ChainCallResult] = []
     for provider in providers:
-        model_id = _select_model_id(cfg, provider, explicit_model)
-        # Ensure explicit models not in default chain can still be pinned cleanly
-        known_ids = {m.model_id for m in cfg.provider_chain.models}
-        if model_id not in known_ids:
-            template = next(
-                (m for m in cfg.provider_chain.models if m.provider == provider), None
-            )
-            if template is None:
-                raise ValueError(f"Unknown provider {provider!r} for model {model_id!r}.")
-            custom_model = template.model_copy(update={"model_id": model_id})
-            chain_cfg = cfg.provider_chain.model_copy(
-                update={
-                    "models": [*cfg.provider_chain.models, custom_model],
-                    "pinned_model": model_id,
-                }
-            )
-        else:
-            chain_cfg = cfg.provider_chain.model_copy(update={"pinned_model": model_id})
-
+        chain_cfg = _build_provider_chain(cfg, provider, explicit_model)
         model_cfg = chain_cfg.ordered_models()[0]
         if model_cfg.api_key_env and not os.environ.get(model_cfg.api_key_env, "").strip():
             raise RuntimeError(
@@ -143,7 +138,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 image_path=args.image,
                 explicit_model=args.model,
             )
-        except (ProviderError, RuntimeError, ValueError, FileNotFoundError) as exc:
+        except (
+            ChainExhaustedError,
+            ProviderError,
+            RuntimeError,
+            ValueError,
+            FileNotFoundError,
+        ) as exc:
             print(f"[{provider}] FAILED: {exc}", file=sys.stderr)
             exit_code = 1
             continue

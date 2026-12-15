@@ -233,6 +233,15 @@ class StubValidatorStage:
         image: PreprocessedImage,
         config: AppConfig,
     ) -> ValidationReport:
+        uncertain_labels: list[str] = []
+        elements = ir.get("elements")
+        if isinstance(elements, list):
+            for el in elements:
+                if isinstance(el, dict) and el.get("uncertain"):
+                    el_id = str(el.get("id", "?"))
+                    label = el.get("label") or ""
+                    uncertain_labels.append(f"{el_id}: {label}" if label else el_id)
+
         return ValidationReport(
             passed=True,
             compile_diagnostics=[],
@@ -241,7 +250,7 @@ class StubValidatorStage:
             clip_score=1.0,
             ssim_score=1.0,
             residual_issues=[],
-            uncertain_labels=[],
+            uncertain_labels=uncertain_labels,
         )
 
 

@@ -251,13 +251,20 @@ class IRValidationConfig(StrictConfigModel):
     max_tree_depth: int = Field(default=4, ge=1)
     parent_containment_tolerance: float = Field(default=0.03, ge=0.0, le=1.0)
     sibling_overlap_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
+    nms_iou_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    spatial_fallback_min_area_ratio: float = Field(default=0.005, ge=0.0, le=1.0)
 
 
 class OCRFusionConfig(StrictConfigModel):
-    """Thresholds for OCR-vs-LLM text fusion and uncertainty flagging (P7)."""
+    """Thresholds and engine settings for OCR-vs-LLM text fusion (P7, Q#7)."""
 
     low_ocr_confidence: float = Field(default=0.5, ge=0.0, le=1.0)
-    low_llm_confidence: float = Field(default=0.5, ge=0.0, le=1.0)
+    low_llm_confidence: float = Field(default=0.6, ge=0.0, le=1.0)
+    default_llm_confidence: float = Field(default=0.90, ge=0.0, le=1.0)
+    ocr_overlap_threshold: float = Field(default=0.3, ge=0.0, le=1.0)
+    easyocr_languages: list[str] = Field(default_factory=lambda: ["en"], min_length=1)
+    easyocr_gpu: bool = False
+    easyocr_cache_dir: str = Field(default="src/.cache/easyocr", min_length=1)
 
 
 class LayoutConfig(StrictConfigModel):

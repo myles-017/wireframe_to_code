@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["main.tsx", "Candidate.tsx"]
+  "include": ["main.tsx", "candidateMeta.ts", "Candidate.tsx"]
 }

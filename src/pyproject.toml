@@ -21,6 +21,9 @@ dependencies = [
     "pytesseract==0.3.13",
     "playwright==1.65.3",
     "open_clip_torch==4.2.2",
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "python-multipart==0.0.34",
 ]
 
 [tool.pytest.ini_options]

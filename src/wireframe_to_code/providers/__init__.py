@@ -3,6 +3,7 @@
 from wireframe_to_code.providers.base import (
     ChainExhaustedError,
     ModelNotFoundError,
+    PinnedModelUnavailableError,
     ProviderAuthError,
     ProviderError,
     ProviderRequestError,
@@ -14,6 +15,7 @@ from wireframe_to_code.providers.base import (
     VisionResponse,
 )
 from wireframe_to_code.providers.chain import (
+    HARD_MAX_SEMANTIC_CALLS,
     BudgetExceededError,
     CallBudgetTracker,
     CallPurpose,
@@ -34,10 +36,12 @@ __all__ = [
     "ChainExhaustedError",
     "FakeProvider",
     "GeminiProvider",
+    "HARD_MAX_SEMANTIC_CALLS",
     "ModelAttemptRecord",
     "ModelChainClient",
     "ModelNotFoundError",
     "OpenRouterProvider",
+    "PinnedModelUnavailableError",
     "ProviderAuthError",
     "ProviderError",
     "ProviderRegistry",

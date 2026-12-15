@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import time
+import weakref
 from typing import Any, Literal, Protocol
 
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
 from wireframe_to_code.config import AppConfig
 from wireframe_to_code.validation.axe import AXE_MIN_JS
@@ -15,10 +17,11 @@ from wireframe_to_code.validation.models import (
     RenderedBox,
     ViewportRender,
 )
+from wireframe_to_code.validation.runtime import RuntimeStats, WarmValidationRuntime
 from wireframe_to_code.validation.sandbox import (
     ViteDevServer,
     resolve_repo_path,
-    write_candidate,
+    write_candidate_versioned,
 )
 
 _DOM_EXTRACT_JS = """
@@ -160,6 +163,52 @@ class ComponentRenderer(Protocol):
 class PlaywrightRenderer:
     """Headless Chromium renderer + local axe-core runner across desktop and mobile viewports."""
 
+    def __init__(
+        self,
+        *,
+        keep_warm: bool = True,
+        runtime: WarmValidationRuntime | None = None,
+    ) -> None:
+        self.keep_warm = keep_warm
+        owns_runtime = runtime is None and keep_warm
+        self._runtime: WarmValidationRuntime | None = (
+            runtime if runtime is not None else (WarmValidationRuntime() if keep_warm else None)
+        )
+        self._finalizer = (
+            weakref.finalize(self, self._runtime.close)
+            if owns_runtime and self._runtime is not None
+            else None
+        )
+
+    @property
+    def is_warm(self) -> bool:
+        return self._runtime.is_warm if self._runtime is not None else False
+
+    @property
+    def stats(self) -> RuntimeStats:
+        if self._runtime is not None:
+            return self._runtime.stats
+        return RuntimeStats()
+
+    def warm_up(self, config: AppConfig | None = None) -> RuntimeStats:
+        """Eagerly start the warm Vite + Playwright runtime when ``keep_warm=True``."""
+        if self._runtime is None:
+            return RuntimeStats()
+        return self._runtime.warm_up(config)
+
+    def close(self) -> None:
+        """Cleanly shut down the warm Vite + Playwright runtime if active."""
+        if self._finalizer is not None:
+            self._finalizer()
+        elif self._runtime is not None:
+            self._runtime.close()
+
+    def __enter__(self) -> PlaywrightRenderer:
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        self.close()
+
     def _capture_viewport(
         self,
         page: Page,
@@ -168,6 +217,8 @@ class PlaywrightRenderer:
         viewport_size: tuple[int, int],
         config: AppConfig,
         runtime_errors: list[str],
+        *,
+        expected_version: str | None = None,
     ) -> ViewportRender:
         width, height = int(viewport_size[0]), int(viewport_size[1])
         page.set_viewport_size({"width": width, "height": height})
@@ -179,7 +230,31 @@ class PlaywrightRenderer:
 
         page.on("pageerror", _on_page_error)
         try:
-            page.goto(url, wait_until="networkidle", timeout=config.validation.render_timeout_ms)
+            target_url = (
+                f"{url}?v={expected_version}&vp={viewport_name}"
+                if expected_version is not None
+                else url
+            )
+            page.goto(
+                target_url,
+                wait_until="networkidle",
+                timeout=config.validation.render_timeout_ms,
+            )
+            if expected_version is not None:
+                for retry in range(25):
+                    actual_version = page.evaluate(
+                        "() => document.documentElement.dataset.candidateVersion || null"
+                    )
+                    if actual_version == expected_version or errors_here:
+                        break
+                    time.sleep(0.04)
+                    errors_here.clear()
+                    page.goto(
+                        f"{url}?v={expected_version}&vp={viewport_name}&r={retry}",
+                        wait_until="networkidle",
+                        timeout=config.validation.render_timeout_ms,
+                    )
+
             try:
                 page.wait_for_function(
                     "() => { const r = document.getElementById('root'); return Boolean(r && r.children.length > 0); }",
@@ -225,41 +300,57 @@ class PlaywrightRenderer:
             axe_violations=violations,
         )
 
+    def _render_with_browser(
+        self,
+        browser: Browser,
+        validate_url: str,
+        expected_version: str | None,
+        config: AppConfig,
+    ) -> RenderBundle:
+        runtime_errors: list[str] = []
+        context = browser.new_context(
+            viewport={
+                "width": config.layout.desktop_viewport[0],
+                "height": config.layout.desktop_viewport[1],
+            }
+        )
+        try:
+            page = context.new_page()
+            desktop = self._capture_viewport(
+                page,
+                validate_url,
+                "desktop",
+                config.layout.desktop_viewport,
+                config,
+                runtime_errors,
+                expected_version=expected_version,
+            )
+            mobile = self._capture_viewport(
+                page,
+                validate_url,
+                "mobile",
+                config.layout.mobile_viewport,
+                config,
+                runtime_errors,
+                expected_version=expected_version,
+            )
+        finally:
+            context.close()
+
+        return RenderBundle(desktop=desktop, mobile=mobile, runtime_errors=runtime_errors)
+
     def render(self, tsx_code: str, config: AppConfig) -> RenderBundle:
-        write_candidate(tsx_code)
+        if self._runtime is not None:
+            return self._runtime.render(tsx_code, config, self._render_with_browser)
+
+        _, version = write_candidate_versioned(tsx_code)
         browsers_dir = resolve_repo_path(config.validation.playwright_browsers_dir)
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(browsers_dir)
 
-        runtime_errors: list[str] = []
         with ViteDevServer(timeout_s=config.validation.vite_startup_timeout_s) as server:
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(headless=True)
                 try:
-                    context = browser.new_context(
-                        viewport={
-                            "width": config.layout.desktop_viewport[0],
-                            "height": config.layout.desktop_viewport[1],
-                        }
-                    )
-                    page = context.new_page()
-                    desktop = self._capture_viewport(
-                        page,
-                        server.validate_url,
-                        "desktop",
-                        config.layout.desktop_viewport,
-                        config,
-                        runtime_errors,
-                    )
-                    mobile = self._capture_viewport(
-                        page,
-                        server.validate_url,
-                        "mobile",
-                        config.layout.mobile_viewport,
-                        config,
-                        runtime_errors,
-                    )
-                    context.close()
+                    return self._render_with_browser(browser, server.validate_url, version, config)
                 finally:
                     browser.close()
-
-        return RenderBundle(desktop=desktop, mobile=mobile, runtime_errors=runtime_errors)

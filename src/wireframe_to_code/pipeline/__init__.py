@@ -13,6 +13,7 @@ from wireframe_to_code.pipeline.contracts import (
     IRValidatorStage,
     LayoutDOM,
     LayoutPlannerStage,
+    ModelCallAttribution,
     OCRResult,
     OCRStage,
     PipelineResult,
@@ -21,8 +22,11 @@ from wireframe_to_code.pipeline.contracts import (
     RepairOutcome,
     RepairStage,
     StageTrace,
+    TokenUsage,
     ValidationReport,
     ValidatorStage,
+    WCAGCoverage,
+    build_wcag_coverage,
 )
 from wireframe_to_code.pipeline.orchestrator import IRSchemaExhaustedError, Pipeline
 
@@ -40,6 +44,7 @@ __all__ = [
     "IRValidatorStage",
     "LayoutDOM",
     "LayoutPlannerStage",
+    "ModelCallAttribution",
     "OCRResult",
     "OCRStage",
     "Pipeline",
@@ -49,6 +54,9 @@ __all__ = [
     "RepairOutcome",
     "RepairStage",
     "StageTrace",
+    "TokenUsage",
     "ValidationReport",
     "ValidatorStage",
+    "WCAGCoverage",
+    "build_wcag_coverage",
 ]

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from wireframe_to_code.config import AppConfig
+from wireframe_to_code.fusion.fuse import extract_uncertain_labels
 from wireframe_to_code.pipeline.contracts import (
     A11yStage,
     DraftElements,
@@ -16,12 +17,15 @@ from wireframe_to_code.pipeline.contracts import (
     IRBuilderStage,
     IRValidatorStage,
     LayoutPlannerStage,
+    ModelCallAttribution,
     OCRStage,
     PipelineResult,
     PreprocessorStage,
     RepairStage,
     StageTrace,
+    TokenUsage,
     ValidatorStage,
+    build_wcag_coverage,
 )
 from wireframe_to_code.pipeline.stubs import (
     StubA11yStage,
@@ -35,8 +39,52 @@ from wireframe_to_code.pipeline.stubs import (
     StubRepairStage,
     StubValidatorStage,
 )
-from wireframe_to_code.providers.chain import CallBudgetTracker, ChainCallResult, ModelChainClient
+from wireframe_to_code.providers.chain import (
+    HARD_MAX_SEMANTIC_CALLS,
+    BudgetExceededError,
+    CallBudgetTracker,
+    ChainCallResult,
+    ModelChainClient,
+)
 from wireframe_to_code.providers.registry import ProviderRegistry
+
+
+def _call_token_counts(call_result: ChainCallResult | None) -> tuple[int, int, int]:
+    """Return non-negative (input, output, total) token counts for one ChainCallResult."""
+    if call_result is None:
+        return (0, 0, 0)
+    resp = call_result.response
+    in_tok = resp.input_tokens or 0
+    out_tok = resp.output_tokens or 0
+    tot_tok = resp.total_tokens if resp.total_tokens is not None else (in_tok + out_tok)
+    return (in_tok, out_tok, tot_tok)
+
+
+def _build_model_attribution(
+    call_result: ChainCallResult,
+    *,
+    pinned: bool,
+) -> ModelCallAttribution:
+    """Convert a ChainCallResult into a per-call report attribution entry (F-115)."""
+    resp = call_result.response
+    if resp.total_tokens is not None:
+        total_tokens: int | None = resp.total_tokens
+    elif resp.input_tokens is not None or resp.output_tokens is not None:
+        total_tokens = (resp.input_tokens or 0) + (resp.output_tokens or 0)
+    else:
+        total_tokens = None
+
+    return ModelCallAttribution(
+        purpose=call_result.purpose,
+        serving_model_id=call_result.serving_model_id,
+        serving_provider=call_result.serving_provider,
+        input_tokens=resp.input_tokens,
+        output_tokens=resp.output_tokens,
+        total_tokens=total_tokens,
+        latency_ms=resp.latency_ms,
+        failover_count=call_result.failover_count,
+        pinned=pinned,
+    )
 
 
 def _parse_error_report(exc: Exception) -> dict[str, Any]:
@@ -97,6 +145,7 @@ class Pipeline:
         self.config = config or AppConfig()
         self.registry = registry or ProviderRegistry.default()
         self._custom_model_client = model_client
+        self._default_model_client: ModelChainClient | None = None
         self._use_stub_grounder = use_stub_grounder
         self._use_model_client_in_stub = use_model_client_in_stub
 
@@ -142,7 +191,7 @@ class Pipeline:
                 emitter=emitter,
                 validator=validator,
                 registry=self.registry,
-                model_client=self._custom_model_client,
+                model_client=self._resolve_model_client(self.config),
             )
 
         self.preprocessor: PreprocessorStage = preprocessor
@@ -155,6 +204,39 @@ class Pipeline:
         self.emitter: EmitterStage = emitter
         self.validator: ValidatorStage = validator
         self.repairer: RepairStage = repairer
+
+    def _resolve_model_client(self, cfg: AppConfig) -> ModelChainClient:
+        if (
+            self._custom_model_client is not None
+            and self._custom_model_client.config == cfg.provider_chain
+        ):
+            return self._custom_model_client
+        if (
+            self._default_model_client is None
+            or self._default_model_client.config != cfg.provider_chain
+        ):
+            self._default_model_client = ModelChainClient(cfg.provider_chain, registry=self.registry)
+        return self._default_model_client
+
+    def warm_up(self, config_override: dict[str, Any] | AppConfig | None = None) -> Any:
+        """Warm up long-lived validator resources (Vite dev server + Playwright Chromium)."""
+        cfg = self.config.with_overrides(config_override)
+        warm_fn = getattr(self.validator, "warm_up", None)
+        if callable(warm_fn):
+            return warm_fn(cfg)
+        return None
+
+    def close(self) -> None:
+        """Cleanly shut down warm validator resources."""
+        close_fn = getattr(self.validator, "close", None)
+        if callable(close_fn):
+            close_fn()
+
+    def __enter__(self) -> Pipeline:
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        self.close()
 
     @classmethod
     def stubbed(
@@ -197,14 +279,12 @@ class Pipeline:
     def _resolve_grounder(
         self,
         cfg: AppConfig,
-        has_override: bool,
+        has_override: bool = False,
     ) -> GrounderStage:
+        del has_override
         if self._custom_grounder is not None:
             return self._custom_grounder
-        if self._custom_model_client is not None and not has_override:
-            client = self._custom_model_client
-        else:
-            client = ModelChainClient(cfg.provider_chain, registry=self.registry)
+        client = self._resolve_model_client(cfg)
         if self._use_stub_grounder:
             return StubGrounderStage(
                 model_client=client,
@@ -267,6 +347,7 @@ class Pipeline:
         config_override: dict[str, Any] | AppConfig | None = None,
     ) -> PipelineResult:
         """Run the full pipeline from input sketch bytes/path to PipelineResult."""
+        run_t0 = time.perf_counter()
         cfg = self.config.with_overrides(config_override)
         image_bytes = image.read_bytes() if isinstance(image, Path) else image
         grounder = self._resolve_grounder(cfg, has_override=config_override is not None)
@@ -292,15 +373,30 @@ class Pipeline:
         t0 = time.perf_counter()
         draft: DraftElements | None = None
         parse_error: GroundingParseError | None = None
+        channel_timings: dict[str, float] = {}
+
+        def _timed_ground() -> DraftElements:
+            gt0 = time.perf_counter()
+            try:
+                return grounder.run(
+                    preprocessed,
+                    cfg,
+                    error_report=None,
+                    call_budget=budget,
+                )
+            finally:
+                channel_timings["ground_duration_ms"] = round((time.perf_counter() - gt0) * 1000.0, 3)
+
+        def _timed_ocr():
+            ot0 = time.perf_counter()
+            try:
+                return self.ocr.run(preprocessed, cfg)
+            finally:
+                channel_timings["ocr_duration_ms"] = round((time.perf_counter() - ot0) * 1000.0, 3)
+
         with ThreadPoolExecutor(max_workers=2) as pool:
-            ground_future = pool.submit(
-                grounder.run,
-                preprocessed,
-                cfg,
-                error_report=None,
-                call_budget=budget,
-            )
-            ocr_future = pool.submit(self.ocr.run, preprocessed, cfg)
+            ground_future = pool.submit(_timed_ground)
+            ocr_future = pool.submit(_timed_ocr)
             ocr_result = ocr_future.result()
             try:
                 draft = ground_future.result()
@@ -309,14 +405,19 @@ class Pipeline:
         if draft is not None:
             if draft.call_result is not None:
                 call_records.append(draft.call_result)
+            in_tok, out_tok, tot_tok = _call_token_counts(draft.call_result)
             traces.append(
                 StageTrace(
                     stage="perception_parallel",
                     duration_ms=(time.perf_counter() - t0) * 1000.0,
+                    input_tokens=in_tok,
+                    output_tokens=out_tok,
+                    total_tokens=tot_tok,
                     details={
                         "model_id": draft.model_id,
                         "provider": draft.provider,
                         "ocr_engine": ocr_result.engine,
+                        **channel_timings,
                     },
                 )
             )
@@ -324,14 +425,19 @@ class Pipeline:
             assert parse_error is not None
             if parse_error.call_result is not None:
                 call_records.append(parse_error.call_result)
+            in_tok, out_tok, tot_tok = _call_token_counts(parse_error.call_result)
             traces.append(
                 StageTrace(
                     stage="perception_parallel",
                     duration_ms=(time.perf_counter() - t0) * 1000.0,
                     status="failed",
+                    input_tokens=in_tok,
+                    output_tokens=out_tok,
+                    total_tokens=tot_tok,
                     details={
                         "parse_error": parse_error.reason,
                         "ocr_engine": ocr_result.engine,
+                        **channel_timings,
                     },
                 )
             )
@@ -370,7 +476,10 @@ class Pipeline:
 
                 last_error_report = validation.error_report
 
-            if attempt >= cfg.budgets.max_schema_reprompts:
+            if (
+                attempt >= cfg.budgets.max_schema_reprompts
+                or not budget.can_consume("schema_reprompt")
+            ):
                 raise IRSchemaExhaustedError(
                     "IR schema validation failed after exhausting schema re-prompts.",
                     error_report=last_error_report,
@@ -393,10 +502,14 @@ class Pipeline:
             if draft is not None:
                 if draft.call_result is not None:
                     call_records.append(draft.call_result)
+                in_tok, out_tok, tot_tok = _call_token_counts(draft.call_result)
                 traces.append(
                     StageTrace(
                         stage="ground_reprompt",
                         duration_ms=(time.perf_counter() - t0) * 1000.0,
+                        input_tokens=in_tok,
+                        output_tokens=out_tok,
+                        total_tokens=tot_tok,
                         details={"attempt": attempt + 1, "model_id": draft.model_id},
                     )
                 )
@@ -404,11 +517,15 @@ class Pipeline:
                 assert parse_error is not None
                 if parse_error.call_result is not None:
                     call_records.append(parse_error.call_result)
+                in_tok, out_tok, tot_tok = _call_token_counts(parse_error.call_result)
                 traces.append(
                     StageTrace(
                         stage="ground_reprompt",
                         duration_ms=(time.perf_counter() - t0) * 1000.0,
                         status="failed",
+                        input_tokens=in_tok,
+                        output_tokens=out_tok,
+                        total_tokens=tot_tok,
                         details={"attempt": attempt + 1, "parse_error": parse_error.reason},
                     )
                 )
@@ -446,11 +563,15 @@ class Pipeline:
             if repair_outcome.call_result is not None:
                 call_records.append(repair_outcome.call_result)
             traces.extend(repair_outcome.stage_traces)
+            in_tok, out_tok, tot_tok = _call_token_counts(repair_outcome.call_result)
             traces.append(
                 StageTrace(
                     stage="repair",
                     duration_ms=(time.perf_counter() - t0) * 1000.0,
                     status="repaired" if repair_outcome.repaired else "ok",
+                    input_tokens=in_tok,
+                    output_tokens=out_tok,
+                    total_tokens=tot_tok,
                     details={
                         "repaired": repair_outcome.repaired,
                         "deterministic_applied": repair_outcome.deterministic_applied,
@@ -475,14 +596,57 @@ class Pipeline:
             elif repair_outcome.validation_report is not None:
                 best_report = repair_outcome.validation_report
 
-            if not best_report.passed and not best_report.residual_issues:
-                best_report = best_report.model_copy(
-                    update={"residual_issues": ["Validation checks did not pass after bounded repair."]}
-                )
+        if budget.total_used > HARD_MAX_SEMANTIC_CALLS:
+            raise BudgetExceededError(
+                f"Semantic call count ({budget.total_used}) exceeded hard cap ({HARD_MAX_SEMANTIC_CALLS})."
+            )
+
+        uncertain_labels = list(best_report.uncertain_labels)
+        if not uncertain_labels and isinstance(best_ir, dict) and isinstance(best_ir.get("elements"), list):
+            uncertain_labels = extract_uncertain_labels(best_ir)
+
+        residual_issues = list(best_report.residual_issues)
+        if not best_report.passed and not residual_issues:
+            residual_issues = ["Validation checks did not pass after bounded repair."]
+
+        wcag_coverage = best_report.wcag_coverage
+        if wcag_coverage.axe_rule_sets != list(cfg.validation.axe_tags):
+            wcag_coverage = build_wcag_coverage(cfg.validation.axe_tags)
+
+        total_in = 0
+        total_out = 0
+        total_tok = 0
+        for cr in call_records:
+            c_in, c_out, c_tot = _call_token_counts(cr)
+            total_in += c_in
+            total_out += c_out
+            total_tok += c_tot
+
+        is_pinned = cfg.provider_chain.pinned_model is not None
+        model_calls = [_build_model_attribution(cr, pinned=is_pinned) for cr in call_records]
+        total_duration_ms = round((time.perf_counter() - run_t0) * 1000.0, 3)
+
+        best_report = best_report.model_copy(
+            update={
+                "uncertain_labels": uncertain_labels,
+                "residual_issues": residual_issues,
+                "wcag_coverage": wcag_coverage,
+                "stage_timings": list(traces),
+                "total_duration_ms": total_duration_ms,
+                "token_usage": TokenUsage(
+                    input_tokens=total_in,
+                    output_tokens=total_out,
+                    total_tokens=total_tok,
+                ),
+                "model_calls": model_calls,
+                "pinned_model": cfg.provider_chain.pinned_model,
+            }
+        )
 
         return PipelineResult(
             tsx_code=best_component.tsx_code,
             ir=best_ir,
+            outcome="accepted" if best_report.passed else "fallback",
             validation_report=best_report,
             stage_traces=traces,
             call_records=call_records,

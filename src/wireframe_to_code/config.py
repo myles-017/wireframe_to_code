@@ -184,13 +184,22 @@ class ProviderChainConfig(StrictConfigModel):
 class BudgetConfig(StrictConfigModel):
     """Semantic LLM call limits per pipeline request (F-100, F-113)."""
 
-    max_initial_calls: int = Field(default=1, ge=1)
-    max_schema_reprompts: int = Field(default=2, ge=0)
-    max_repair_patches: int = Field(default=1, ge=0)
+    max_initial_calls: int = Field(default=1, ge=1, le=1)
+    max_schema_reprompts: int = Field(default=2, ge=0, le=2)
+    max_repair_patches: int = Field(default=1, ge=0, le=1)
 
     @property
     def max_total_semantic_calls(self) -> int:
         return self.max_initial_calls + self.max_schema_reprompts + self.max_repair_patches
+
+    @model_validator(mode="after")
+    def _enforce_hard_call_bound(self) -> "BudgetConfig":
+        if self.max_total_semantic_calls > 4:
+            raise ValueError(
+                f"Total semantic LLM call budget ({self.max_total_semantic_calls}) "
+                "cannot exceed 4 (1 initial + 2 schema re-prompts + 1 repair patch)."
+            )
+        return self
 
 
 class PreprocessConfig(StrictConfigModel):

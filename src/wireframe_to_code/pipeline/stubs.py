@@ -20,6 +20,7 @@ from wireframe_to_code.pipeline.contracts import (
     PreprocessedImage,
     RepairOutcome,
     ValidationReport,
+    build_wcag_coverage,
 )
 from wireframe_to_code.providers.base import VisionRequest
 from wireframe_to_code.providers.chain import CallBudgetTracker, ModelChainClient
@@ -251,6 +252,7 @@ class StubValidatorStage:
             ssim_score=1.0,
             residual_issues=[],
             uncertain_labels=uncertain_labels,
+            wcag_coverage=build_wcag_coverage(config.validation.axe_tags),
         )
 
 

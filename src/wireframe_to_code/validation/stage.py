@@ -11,10 +11,15 @@ from PIL import Image
 
 from wireframe_to_code.config import AppConfig
 from wireframe_to_code.fusion.fuse import extract_uncertain_labels
-from wireframe_to_code.pipeline.contracts import EmittedComponent, PreprocessedImage
+from wireframe_to_code.pipeline.contracts import (
+    EmittedComponent,
+    PreprocessedImage,
+    build_wcag_coverage,
+)
 from wireframe_to_code.validation.axe import aggregate_axe_results
 from wireframe_to_code.validation.models import DefectReport
 from wireframe_to_code.validation.renderer import ComponentRenderer, PlaywrightRenderer
+from wireframe_to_code.validation.runtime import RuntimeStats
 from wireframe_to_code.validation.sandbox import ComponentCompiler, SandboxCompiler
 from wireframe_to_code.validation.structure import (
     compute_dom_similarity,
@@ -60,6 +65,8 @@ def validate(
 
     uncertain_labels = _extract_uncertain(ir)
 
+    wcag_coverage = build_wcag_coverage(val_cfg.axe_tags)
+
     # F-080: strict tsc compile gate; short-circuit immediately on failure with zero rendering.
     compile_res = comp.compile(component.tsx_code, cfg)
     if not compile_res.ok:
@@ -85,6 +92,7 @@ def validate(
                 f"TypeScript compile failed ({len(compile_res.diagnostics)} diagnostic line(s))."
             ],
             uncertain_labels=uncertain_labels,
+            wcag_coverage=wcag_coverage,
         )
         if artifact_dir is not None:
             artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -111,6 +119,7 @@ def validate(
             },
             residual_issues=["Runtime render failed with empty DOM."],
             uncertain_labels=uncertain_labels,
+            wcag_coverage=wcag_coverage,
         )
 
     axe_violations, axe_score, dom_node_count = aggregate_axe_results(
@@ -202,6 +211,7 @@ def validate(
         },
         residual_issues=residual_issues,
         uncertain_labels=uncertain_labels,
+        wcag_coverage=wcag_coverage,
         artifacts=artifacts,
     )
 
@@ -223,11 +233,38 @@ class ValidationStage:
         renderer: ComponentRenderer | None = None,
         clip_scorer: VisualEmbeddingScorer | None = None,
         artifact_dir: Path | None = None,
+        keep_warm: bool = True,
     ) -> None:
-        self.compiler = compiler
-        self.renderer = renderer
-        self.clip_scorer = clip_scorer
+        self.compiler: ComponentCompiler = compiler or SandboxCompiler()
+        self.renderer: ComponentRenderer = renderer or PlaywrightRenderer(keep_warm=keep_warm)
+        self.clip_scorer: VisualEmbeddingScorer = clip_scorer or OpenCLIPVisualScorer()
         self.artifact_dir = artifact_dir
+
+    @property
+    def runtime_stats(self) -> RuntimeStats:
+        stats = getattr(self.renderer, "stats", None)
+        if isinstance(stats, RuntimeStats):
+            return stats
+        return RuntimeStats()
+
+    def warm_up(self, config: AppConfig | None = None) -> RuntimeStats:
+        warm_fn = getattr(self.renderer, "warm_up", None)
+        if callable(warm_fn):
+            res = warm_fn(config)
+            if isinstance(res, RuntimeStats):
+                return res
+        return self.runtime_stats
+
+    def close(self) -> None:
+        close_fn = getattr(self.renderer, "close", None)
+        if callable(close_fn):
+            close_fn()
+
+    def __enter__(self) -> ValidationStage:
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        self.close()
 
     def run(
         self,

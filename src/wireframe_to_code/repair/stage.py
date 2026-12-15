@@ -18,7 +18,12 @@ from wireframe_to_code.pipeline.contracts import (
     ValidationReport,
     ValidatorStage,
 )
-from wireframe_to_code.providers.base import ChainExhaustedError, ProviderError, VisionRequest
+from wireframe_to_code.providers.base import (
+    ChainExhaustedError,
+    PinnedModelUnavailableError,
+    ProviderError,
+    VisionRequest,
+)
 from wireframe_to_code.providers.chain import (
     BudgetExceededError,
     CallBudgetTracker,
@@ -252,12 +257,14 @@ class BoundedRepairStage:
                             image_bytes=image.image_bytes,
                             image_mime_type=image.mime_type,
                             json_mode=True,
-                            json_schema=schema,
+                            response_schema=schema,
                             temperature=best_cfg.repair.temperature,
                         ),
                         purpose="repair_patch",
                         budget=budget,
                     )
+                except PinnedModelUnavailableError:
+                    raise
                 except (BudgetExceededError, ChainExhaustedError, ProviderError) as exc:
                     notes.append(f"LLM repair failed: {type(exc).__name__}: {exc}")
                     llm_call_result = None

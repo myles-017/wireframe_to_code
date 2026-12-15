@@ -19,3 +19,4 @@ reviews/p10_preview/
 web/generated/S*.tsx
 web/generated/S*_sketch.*
 web/validate/Candidate.tsx
+web/validate/candidateMeta.ts

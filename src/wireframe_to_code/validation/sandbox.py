@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import signal
 import socket
@@ -19,10 +20,12 @@ from wireframe_to_code.validation.models import CompileResult
 
 VALIDATE_DIR = WEB_DIR / "validate"
 CANDIDATE_TSX_PATH = VALIDATE_DIR / "Candidate.tsx"
+CANDIDATE_META_PATH = VALIDATE_DIR / "candidateMeta.ts"
 VALIDATE_TSCONFIG = VALIDATE_DIR / "tsconfig.json"
 VITE_JS = WEB_DIR / "node_modules" / "vite" / "bin" / "vite.js"
 
 _SANDBOX_LOCK = threading.Lock()
+_CANDIDATE_SEQ = 0
 
 
 class ComponentCompiler(Protocol):
@@ -49,12 +52,31 @@ def isolated_node_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+def _write_candidate_locked(tsx_code: str) -> tuple[Path, str]:
+    """Write ``Candidate.tsx`` and ``candidateMeta.ts``; caller must hold ``_SANDBOX_LOCK``."""
+    global _CANDIDATE_SEQ
+    VALIDATE_DIR.mkdir(parents=True, exist_ok=True)
+    _CANDIDATE_SEQ += 1
+    digest = hashlib.sha256(tsx_code.encode("utf-8")).hexdigest()[:8]
+    version = f"{_CANDIDATE_SEQ}-{digest}"
+    CANDIDATE_TSX_PATH.write_text(tsx_code, encoding="utf-8")
+    CANDIDATE_META_PATH.write_text(
+        f'export const CANDIDATE_VERSION = "{version}";\n',
+        encoding="utf-8",
+    )
+    return CANDIDATE_TSX_PATH, version
+
+
+def write_candidate_versioned(tsx_code: str) -> tuple[Path, str]:
+    """Write ``Candidate.tsx`` + version token atomically under the sandbox lock."""
+    with _SANDBOX_LOCK:
+        return _write_candidate_locked(tsx_code)
+
+
 def write_candidate(tsx_code: str) -> Path:
     """Write ``src/web/validate/Candidate.tsx`` atomically under the sandbox lock."""
-    VALIDATE_DIR.mkdir(parents=True, exist_ok=True)
-    with _SANDBOX_LOCK:
-        CANDIDATE_TSX_PATH.write_text(tsx_code, encoding="utf-8")
-    return CANDIDATE_TSX_PATH
+    path, _ = write_candidate_versioned(tsx_code)
+    return path
 
 
 def compile_candidate(tsx_code: str, config: AppConfig | None = None) -> CompileResult:
@@ -68,7 +90,7 @@ def compile_candidate(tsx_code: str, config: AppConfig | None = None) -> Compile
 
     VALIDATE_DIR.mkdir(parents=True, exist_ok=True)
     with _SANDBOX_LOCK:
-        CANDIDATE_TSX_PATH.write_text(tsx_code, encoding="utf-8")
+        _write_candidate_locked(tsx_code)
         proc = subprocess.run(
             [str(NODE_BIN), str(TSC_JS), "--noEmit", "-p", str(VALIDATE_TSCONFIG)],
             cwd=WEB_DIR,
@@ -119,7 +141,14 @@ class ViteDevServer:
     def validate_url(self) -> str:
         return f"{self.base_url}/validate/index.html"
 
-    def __enter__(self) -> ViteDevServer:
+    def is_alive(self) -> bool:
+        """Return True if the Vite subprocess is still running."""
+        return self._proc is not None and self._proc.poll() is None
+
+    def start(self) -> ViteDevServer:
+        """Start the Vite dev server if not already running and wait until ready."""
+        if self.is_alive():
+            return self
         if not NODE_BIN.exists() or not VITE_JS.exists():
             raise RuntimeError("Local Node/Vite toolchain is not installed under src/.")
 
@@ -133,6 +162,7 @@ class ViteDevServer:
                 "--port",
                 str(self.port),
                 "--strictPort",
+                "--bypass-lock",
             ],
             cwd=WEB_DIR,
             env=isolated_node_env(),
@@ -146,9 +176,10 @@ class ViteDevServer:
         last_err = ""
         while time.monotonic() < deadline:
             if self._proc.poll() is not None:
+                rc = self._proc.returncode
                 output = self._proc.stdout.read() if self._proc.stdout else ""
                 self._cleanup()
-                raise RuntimeError(f"Vite dev server exited early ({self._proc.returncode}): {output.strip()}")
+                raise RuntimeError(f"Vite dev server exited early ({rc}): {output.strip()}")
             try:
                 with urllib.request.urlopen(self.validate_url, timeout=1.0) as resp:
                     if resp.status == 200:
@@ -161,6 +192,13 @@ class ViteDevServer:
         raise TimeoutError(
             f"Vite dev server did not become ready within {self.timeout_s:.1f}s: {last_err}"
         )
+
+    def close(self) -> None:
+        """Terminate the Vite dev server process group cleanly."""
+        self._cleanup()
+
+    def __enter__(self) -> ViteDevServer:
+        return self.start()
 
     def _cleanup(self) -> None:
         proc = self._proc
@@ -192,4 +230,4 @@ class ViteDevServer:
             self._proc = None
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
-        self._cleanup()
+        self.close()

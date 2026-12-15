@@ -117,6 +117,26 @@ class ChainExhaustedError(Exception):
         self.attempts = attempts or []
 
 
+class PinnedModelUnavailableError(ChainExhaustedError):
+    """Raised when a pinned single model is unavailable or rate-limited with fallback disabled (F-115)."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        model_id: str,
+        provider: str,
+        failure_kind: str,
+        status_code: int | None = None,
+        attempts: list[Any] | None = None,
+    ) -> None:
+        super().__init__(message, attempts=attempts)
+        self.model_id = model_id
+        self.provider = provider
+        self.failure_kind = failure_kind
+        self.status_code = status_code
+
+
 @runtime_checkable
 class VisionLLMProvider(Protocol):
     """Protocol implemented by every Vision-LLM provider adapter."""

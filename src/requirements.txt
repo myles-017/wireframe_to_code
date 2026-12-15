@@ -1,10 +1,12 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
 certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
 easyocr==1.7.2
+fastapi==0.165.1
 filelock==4.2.4
 fsspec==2026.9.0
 ftfy==6.3.1
@@ -29,6 +31,7 @@ ninja==1.13.2
 numpy==2.5.5
 open_clip_torch==4.2.2
 opencv-python-headless==5.1.0.95
+opentelemetry-api==1.46.1
 packaging==26.4
 pillow==13.0.0
 playwright==1.65.3
@@ -40,6 +43,7 @@ Pygments==2.21.0
 pytesseract==0.3.13
 pytest==9.2.0
 python-bidi==0.6.12
+python-multipart==0.0.34
 PyYAML==6.0.4
 regex==2026.12.2
 requests==2.34.2
@@ -48,6 +52,7 @@ scikit-image==0.26.0
 scipy==1.18.1
 setuptools==78.1.0
 shapely==2.2.0
+starlette==1.10.0
 sympy==1.14.0
 tifffile==2026.11.26
 tiktoken==0.14.0
@@ -59,4 +64,5 @@ truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 urllib3==2.8.0
+uvicorn==0.55.0
 wcwidth==0.9.6

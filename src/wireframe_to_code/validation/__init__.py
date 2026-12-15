@@ -10,6 +10,7 @@ from wireframe_to_code.validation.models import (
     ViewportRender,
 )
 from wireframe_to_code.validation.renderer import ComponentRenderer, PlaywrightRenderer
+from wireframe_to_code.validation.runtime import RuntimeStats, WarmValidationRuntime
 from wireframe_to_code.validation.sandbox import (
     ComponentCompiler,
     SandboxCompiler,
@@ -29,6 +30,12 @@ from wireframe_to_code.validation.visual import (
     compute_ssim_score,
     render_wireframe_view,
 )
+from wireframe_to_code.validation.wcag import (
+    WCAG_AUTOMATED_CRITERIA,
+    WCAG_MANUAL_REVIEW_CRITERIA,
+    WCAGCoverage,
+    build_wcag_coverage,
+)
 
 __all__ = [
     "AxeViolation",
@@ -40,13 +47,19 @@ __all__ = [
     "PlaywrightRenderer",
     "RenderBundle",
     "RenderedBox",
+    "RuntimeStats",
     "SandboxCompiler",
     "ValidationStage",
     "ViewportRender",
     "VisualEmbeddingScorer",
     "ViteDevServer",
+    "WCAG_AUTOMATED_CRITERIA",
+    "WCAG_MANUAL_REVIEW_CRITERIA",
+    "WCAGCoverage",
+    "WarmValidationRuntime",
     "aggregate_axe_results",
     "bbox_iou",
+    "build_wcag_coverage",
     "compile_candidate",
     "compute_axe_score",
     "compute_dom_similarity",

@@ -14,6 +14,7 @@ from wireframe_to_code.config import BudgetConfig, CooldownConfig, ProviderChain
 from wireframe_to_code.env import load_dotenv
 from wireframe_to_code.providers.base import (
     ChainExhaustedError,
+    PinnedModelUnavailableError,
     ProviderError,
     VisionRequest,
     VisionResponse,
@@ -21,6 +22,7 @@ from wireframe_to_code.providers.base import (
 from wireframe_to_code.providers.registry import ProviderRegistry
 
 CallPurpose = Literal["initial", "schema_reprompt", "repair_patch"]
+HARD_MAX_SEMANTIC_CALLS = 4
 
 
 class BudgetExceededError(Exception):
@@ -52,10 +54,14 @@ class CallBudgetTracker:
     def total_used(self) -> int:
         return sum(self._counts.values())
 
+    @property
+    def effective_max_total_calls(self) -> int:
+        return min(self.config.max_total_semantic_calls, HARD_MAX_SEMANTIC_CALLS)
+
     def can_consume(self, purpose: CallPurpose) -> bool:
         return (
             self._counts[purpose] < self.limit_for(purpose)
-            and self.total_used < self.config.max_total_semantic_calls
+            and self.total_used < self.effective_max_total_calls
         )
 
     def consume(self, purpose: CallPurpose) -> None:
@@ -65,10 +71,11 @@ class CallBudgetTracker:
                 f"Semantic call budget exhausted for '{purpose}': "
                 f"used {self._counts[purpose]} of {limit}."
             )
-        if self.total_used >= self.config.max_total_semantic_calls:
+        hard_limit = self.effective_max_total_calls
+        if self.total_used >= hard_limit:
             raise BudgetExceededError(
                 f"Total semantic call budget exhausted: "
-                f"used {self.total_used} of {self.config.max_total_semantic_calls}."
+                f"used {self.total_used} of {hard_limit}."
             )
         self._counts[purpose] += 1
 
@@ -150,6 +157,7 @@ class ModelChainClient:
         load_dotenv(dotenv_target, override=False)
 
         models = self.config.ordered_models()
+        is_pinned = self.config.pinned_model is not None
         attempts: list[ModelAttemptRecord] = []
         failover_count = 0
 
@@ -165,6 +173,17 @@ class ModelChainClient:
                         skipped_cooldown=True,
                     )
                 )
+                if is_pinned:
+                    raise PinnedModelUnavailableError(
+                        f"Pinned model '{model.model_id}' (provider '{model.provider}') is currently "
+                        f"unavailable (in cooldown after an earlier error; fallback is disabled) "
+                        f"for '{purpose}'. Please retry later.",
+                        model_id=model.model_id,
+                        provider=model.provider,
+                        failure_kind="cooldown",
+                        status_code=None,
+                        attempts=attempts,
+                    )
                 continue
 
             adapter = self.registry.get(model.provider)
@@ -182,7 +201,6 @@ class ModelChainClient:
                     self._cooldown_until[model.model_id] = math.inf
                 elif duration > 0:
                     self._cooldown_until[model.model_id] = self.clock() + duration
-                failover_count += 1
                 attempts.append(
                     ModelAttemptRecord(
                         model_id=model.model_id,
@@ -192,6 +210,19 @@ class ModelChainClient:
                         error_message=str(exc),
                     )
                 )
+                if is_pinned:
+                    status_note = f" (HTTP {exc.status_code})" if exc.status_code is not None else ""
+                    raise PinnedModelUnavailableError(
+                        f"Pinned model '{model.model_id}' (provider '{model.provider}') failed with "
+                        f"{exc.failure_kind}{status_note} during '{purpose}' (fallback is disabled): "
+                        f"{exc}. Please retry later.",
+                        model_id=model.model_id,
+                        provider=model.provider,
+                        failure_kind=exc.failure_kind,
+                        status_code=exc.status_code,
+                        attempts=attempts,
+                    ) from exc
+                failover_count += 1
                 continue
 
             attempts.append(

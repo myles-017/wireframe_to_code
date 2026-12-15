@@ -1,0 +1,193 @@
+{
+ "sketch": "S06",
+ "source_image": "S06.jpg",
+ "image_size": [
+  2070,
+  2300
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "h",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.1101,
+    0.0242,
+    0.3623,
+    0.0403
+   ],
+   "text": "Sign-up Form"
+  },
+  {
+   "id": "l1",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.1061,
+    0.0995,
+    0.2157,
+    0.0269
+   ],
+   "text": "First name"
+  },
+  {
+   "id": "i1",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.0974,
+    0.1478,
+    0.3652,
+    0.0565
+   ],
+   "text": null
+  },
+  {
+   "id": "l2",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.5525,
+    0.1156,
+    0.1983,
+    0.0296
+   ],
+   "text": "Last name"
+  },
+  {
+   "id": "i2",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.542,
+    0.1559,
+    0.3623,
+    0.0511
+   ],
+   "text": null
+  },
+  {
+   "id": "l3",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.0974,
+    0.2392,
+    0.0939,
+    0.0269
+   ],
+   "text": "Email"
+  },
+  {
+   "id": "i3",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.0858,
+    0.2903,
+    0.8475,
+    0.0753
+   ],
+   "text": null
+  },
+  {
+   "id": "l4",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.087,
+    0.3978,
+    0.1739,
+    0.0323
+   ],
+   "text": "Password"
+  },
+  {
+   "id": "i4",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.0812,
+    0.4624,
+    0.8406,
+    0.0591
+   ],
+   "text": null
+  },
+  {
+   "id": "l5",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.0812,
+    0.5672,
+    0.371,
+    0.0323
+   ],
+   "text": "Confirm password"
+  },
+  {
+   "id": "i5",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.0667,
+    0.6263,
+    0.8551,
+    0.0591
+   ],
+   "text": null
+  },
+  {
+   "id": "b",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.0667,
+    0.7382,
+    0.8638,
+    0.0844
+   ],
+   "text": "Sign up"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0609,
+    0.8656,
+    0.8812,
+    0.0699
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.1101,
+    0.8817,
+    0.6261,
+    0.0403
+   ],
+   "text": "Already have an account?"
+  }
+ ]
+}

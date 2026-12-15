@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Local virtualenvs, caches, and toolchains
+.venv/
+.cache/
+.tools/
+.pytest_cache/
+__pycache__/
+*.pyc
+web/node_modules/

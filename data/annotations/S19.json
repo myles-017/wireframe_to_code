@@ -1,0 +1,385 @@
+{
+ "sketch": "S19",
+ "source_image": "S19.jpg",
+ "image_size": [
+  1995,
+  2576
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.1142,
+    0.0346,
+    0.8333,
+    0.0765
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.142,
+    0.0494,
+    0.1173,
+    0.0296
+   ],
+   "text": "Stock"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.3889,
+    0.0469,
+    0.537,
+    0.0346
+   ],
+   "text": "Items Orders Reports Logout"
+  },
+  {
+   "id": "sb",
+   "type": "nav",
+   "parent": "root",
+   "bbox": [
+    0.0543,
+    0.1284,
+    0.2778,
+    0.7136
+   ],
+   "text": "Panel Stock Sales Customers Settings"
+  },
+  {
+   "id": "k1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.3654,
+    0.1333,
+    0.1685,
+    0.0963
+   ],
+   "text": null
+  },
+  {
+   "id": "k1l",
+   "type": "label",
+   "parent": "k1",
+   "bbox": [
+    0.3951,
+    0.1407,
+    0.108,
+    0.0222
+   ],
+   "text": "Stock"
+  },
+  {
+   "id": "k1v",
+   "type": "text",
+   "parent": "k1",
+   "bbox": [
+    0.4074,
+    0.1802,
+    0.0741,
+    0.0247
+   ],
+   "text": "340"
+  },
+  {
+   "id": "k2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.5401,
+    0.1343,
+    0.1605,
+    0.0978
+   ],
+   "text": null
+  },
+  {
+   "id": "k2l",
+   "type": "label",
+   "parent": "k2",
+   "bbox": [
+    0.5648,
+    0.1407,
+    0.0957,
+    0.0222
+   ],
+   "text": "Sales"
+  },
+  {
+   "id": "k2v",
+   "type": "text",
+   "parent": "k2",
+   "bbox": [
+    0.5802,
+    0.1827,
+    0.0586,
+    0.0222
+   ],
+   "text": "52"
+  },
+  {
+   "id": "k3",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.7173,
+    0.1373,
+    0.2086,
+    0.0909
+   ],
+   "text": null
+  },
+  {
+   "id": "k3l",
+   "type": "label",
+   "parent": "k3",
+   "bbox": [
+    0.7346,
+    0.1407,
+    0.1327,
+    0.0247
+   ],
+   "text": "Returns"
+  },
+  {
+   "id": "k3v",
+   "type": "text",
+   "parent": "k3",
+   "bbox": [
+    0.7438,
+    0.1827,
+    0.0216,
+    0.0222
+   ],
+   "text": "3"
+  },
+  {
+   "id": "c1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.3735,
+    0.2479,
+    0.2451,
+    0.1496
+   ],
+   "text": null
+  },
+  {
+   "id": "c1l",
+   "type": "label",
+   "parent": "c1",
+   "bbox": [
+    0.4074,
+    0.2617,
+    0.0988,
+    0.0247
+   ],
+   "text": "Sales"
+  },
+  {
+   "id": "c1i",
+   "type": "image",
+   "parent": "c1",
+   "bbox": [
+    0.4025,
+    0.3012,
+    0.187,
+    0.0765
+   ],
+   "text": null
+  },
+  {
+   "id": "c2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.6358,
+    0.2519,
+    0.284,
+    0.1506
+   ],
+   "text": null
+  },
+  {
+   "id": "c2l",
+   "type": "label",
+   "parent": "c2",
+   "bbox": [
+    0.679,
+    0.2667,
+    0.1698,
+    0.0272
+   ],
+   "text": "Company"
+  },
+  {
+   "id": "c2i",
+   "type": "image",
+   "parent": "c2",
+   "bbox": [
+    0.6716,
+    0.3037,
+    0.208,
+    0.0716
+   ],
+   "text": null
+  },
+  {
+   "id": "rh",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.3796,
+    0.4222,
+    0.1698,
+    0.0272
+   ],
+   "text": "Recents"
+  },
+  {
+   "id": "ls",
+   "type": "list",
+   "parent": "root",
+   "bbox": [
+    0.3716,
+    0.4716,
+    0.542,
+    0.2444
+   ],
+   "text": null
+  },
+  {
+   "id": "i1",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.4012,
+    0.5012,
+    0.463,
+    0.0272
+   ],
+   "text": "#101"
+  },
+  {
+   "id": "i2",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.3981,
+    0.5506,
+    0.4691,
+    0.0247
+   ],
+   "text": "#102"
+  },
+  {
+   "id": "i3",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.3981,
+    0.6049,
+    0.4815,
+    0.0272
+   ],
+   "text": "#103"
+  },
+  {
+   "id": "i4",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.3981,
+    0.6568,
+    0.4815,
+    0.0296
+   ],
+   "text": "#104"
+  },
+  {
+   "id": "sl",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.3889,
+    0.7333,
+    0.142,
+    0.0321
+   ],
+   "text": "Search"
+  },
+  {
+   "id": "si",
+   "type": "input",
+   "parent": "root",
+   "bbox": [
+    0.3858,
+    0.7852,
+    0.284,
+    0.0667
+   ],
+   "text": null
+  },
+  {
+   "id": "fb",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.6975,
+    0.7333,
+    0.2346,
+    0.1086
+   ],
+   "text": "Filter"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0617,
+    0.8716,
+    0.8704,
+    0.0864
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.0988,
+    0.8914,
+    0.6142,
+    0.0444
+   ],
+   "text": "Stock Tracker © 2026"
+  }
+ ]
+}

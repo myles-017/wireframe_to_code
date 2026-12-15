@@ -1,0 +1,361 @@
+{
+ "sketch": "S18",
+ "source_image": "S18.jpg",
+ "image_size": [
+  2193,
+  2420
+ ],
+ "root_synthetic": true,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.0716,
+    0.014,
+    0.8622,
+    0.0806
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.1056,
+    0.0388,
+    0.1994,
+    0.0336
+   ],
+   "text": "Tracker"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.4575,
+    0.031,
+    0.4545,
+    0.0362
+   ],
+   "text": "Home Report Settings"
+  },
+  {
+   "id": "k1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0557,
+    0.1256,
+    0.1836,
+    0.1251
+   ],
+   "text": null
+  },
+  {
+   "id": "k1l",
+   "type": "label",
+   "parent": "k1",
+   "bbox": [
+    0.085,
+    0.1395,
+    0.0968,
+    0.0258
+   ],
+   "text": "Steps"
+  },
+  {
+   "id": "k1v",
+   "type": "text",
+   "parent": "k1",
+   "bbox": [
+    0.085,
+    0.186,
+    0.0792,
+    0.0336
+   ],
+   "text": "8k"
+  },
+  {
+   "id": "k2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.2921,
+    0.1245,
+    0.2018,
+    0.1235
+   ],
+   "text": null
+  },
+  {
+   "id": "k2l",
+   "type": "label",
+   "parent": "k2",
+   "bbox": [
+    0.3226,
+    0.1421,
+    0.1261,
+    0.0284
+   ],
+   "text": "Heart"
+  },
+  {
+   "id": "k2v",
+   "type": "text",
+   "parent": "k2",
+   "bbox": [
+    0.3255,
+    0.1886,
+    0.085,
+    0.031
+   ],
+   "text": "72"
+  },
+  {
+   "id": "k3",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.5337,
+    0.124,
+    0.1848,
+    0.1266
+   ],
+   "text": null
+  },
+  {
+   "id": "k3l",
+   "type": "label",
+   "parent": "k3",
+   "bbox": [
+    0.5543,
+    0.1421,
+    0.1026,
+    0.0284
+   ],
+   "text": "Sleep"
+  },
+  {
+   "id": "k3v",
+   "type": "text",
+   "parent": "k3",
+   "bbox": [
+    0.5601,
+    0.1886,
+    0.085,
+    0.0336
+   ],
+   "text": "7h"
+  },
+  {
+   "id": "k4",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.7566,
+    0.1214,
+    0.1789,
+    0.1199
+   ],
+   "text": null
+  },
+  {
+   "id": "k4l",
+   "type": "label",
+   "parent": "k4",
+   "bbox": [
+    0.783,
+    0.1395,
+    0.1202,
+    0.0284
+   ],
+   "text": "Water"
+  },
+  {
+   "id": "k4v",
+   "type": "text",
+   "parent": "k4",
+   "bbox": [
+    0.7801,
+    0.186,
+    0.0762,
+    0.031
+   ],
+   "text": "2L"
+  },
+  {
+   "id": "mc",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0323,
+    0.2791,
+    0.9308,
+    0.3101
+   ],
+   "text": null
+  },
+  {
+   "id": "mcl",
+   "type": "heading",
+   "parent": "mc",
+   "bbox": [
+    0.0821,
+    0.3101,
+    0.3636,
+    0.0465
+   ],
+   "text": "Monthly chart"
+  },
+  {
+   "id": "mci",
+   "type": "image",
+   "parent": "mc",
+   "bbox": [
+    0.0645,
+    0.3633,
+    0.8182,
+    0.169
+   ],
+   "text": null
+  },
+  {
+   "id": "ls",
+   "type": "list",
+   "parent": "root",
+   "bbox": [
+    0.0205,
+    0.6062,
+    0.6481,
+    0.2594
+   ],
+   "text": null
+  },
+  {
+   "id": "i1",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.0762,
+    0.6357,
+    0.4985,
+    0.0388
+   ],
+   "text": "Monday"
+  },
+  {
+   "id": "i2",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.0704,
+    0.6925,
+    0.5601,
+    0.0388
+   ],
+   "text": "Tuesday"
+  },
+  {
+   "id": "i3",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.0645,
+    0.7623,
+    0.5396,
+    0.0413
+   ],
+   "text": "Wednesday"
+  },
+  {
+   "id": "g",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.6891,
+    0.6021,
+    0.2903,
+    0.261
+   ],
+   "text": null
+  },
+  {
+   "id": "gl",
+   "type": "heading",
+   "parent": "g",
+   "bbox": [
+    0.7331,
+    0.6305,
+    0.1232,
+    0.031
+   ],
+   "text": "Goal"
+  },
+  {
+   "id": "gt",
+   "type": "text",
+   "parent": "g",
+   "bbox": [
+    0.7243,
+    0.6796,
+    0.2258,
+    0.0594
+   ],
+   "text": null
+  },
+  {
+   "id": "gb",
+   "type": "button",
+   "parent": "g",
+   "bbox": [
+    0.7214,
+    0.7649,
+    0.2287,
+    0.0801
+   ],
+   "text": "Update"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0147,
+    0.8904,
+    0.9736,
+    0.0915
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.0587,
+    0.907,
+    0.3636,
+    0.0439
+   ],
+   "text": "Tracker App"
+  }
+ ]
+}

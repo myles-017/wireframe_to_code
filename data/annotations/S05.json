@@ -1,0 +1,337 @@
+{
+ "sketch": "S05",
+ "source_image": "S05.jpg",
+ "image_size": [
+  2049,
+  2576
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.0926,
+    0.0254,
+    0.8589,
+    0.0609
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.1165,
+    0.0381,
+    0.1036,
+    0.0279
+   ],
+   "text": "Zerre"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.4304,
+    0.0381,
+    0.5016,
+    0.0305
+   ],
+   "text": "Products Pricing FAQ Login"
+  },
+  {
+   "id": "h",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.0971,
+    0.1117,
+    0.1586,
+    0.0254
+   ],
+   "text": "Join us"
+  },
+  {
+   "id": "t",
+   "type": "text",
+   "parent": "root",
+   "bbox": [
+    0.1003,
+    0.1472,
+    0.8285,
+    0.0584
+   ],
+   "text": null
+  },
+  {
+   "id": "b1",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.0906,
+    0.2183,
+    0.3754,
+    0.066
+   ],
+   "text": "Sign up"
+  },
+  {
+   "id": "b2",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.5081,
+    0.2157,
+    0.4175,
+    0.0635
+   ],
+   "text": "Login"
+  },
+  {
+   "id": "im",
+   "type": "image",
+   "parent": "root",
+   "bbox": [
+    0.0874,
+    0.3071,
+    0.8252,
+    0.1345
+   ],
+   "text": null
+  },
+  {
+   "id": "c1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0841,
+    0.4695,
+    0.233,
+    0.1447
+   ],
+   "text": null
+  },
+  {
+   "id": "c1h",
+   "type": "heading",
+   "parent": "c1",
+   "bbox": [
+    0.123,
+    0.4873,
+    0.0939,
+    0.0279
+   ],
+   "text": "Fast"
+  },
+  {
+   "id": "c1t",
+   "type": "text",
+   "parent": "c1",
+   "bbox": [
+    0.1113,
+    0.5279,
+    0.1864,
+    0.0609
+   ],
+   "text": null
+  },
+  {
+   "id": "c2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.3638,
+    0.4695,
+    0.235,
+    0.1497
+   ],
+   "text": null
+  },
+  {
+   "id": "c2h",
+   "type": "heading",
+   "parent": "c2",
+   "bbox": [
+    0.3948,
+    0.4873,
+    0.1489,
+    0.0305
+   ],
+   "text": "Secure"
+  },
+  {
+   "id": "c2t",
+   "type": "text",
+   "parent": "c2",
+   "bbox": [
+    0.3883,
+    0.5279,
+    0.1974,
+    0.0635
+   ],
+   "text": null
+  },
+  {
+   "id": "c3",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.6408,
+    0.4822,
+    0.2816,
+    0.1447
+   ],
+   "text": null
+  },
+  {
+   "id": "c3h",
+   "type": "heading",
+   "parent": "c3",
+   "bbox": [
+    0.6893,
+    0.4949,
+    0.1392,
+    0.0279
+   ],
+   "text": "Cheap"
+  },
+  {
+   "id": "c3t",
+   "type": "text",
+   "parent": "c3",
+   "bbox": [
+    0.6731,
+    0.5279,
+    0.2201,
+    0.0812
+   ],
+   "text": null
+  },
+  {
+   "id": "h2",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.0809,
+    0.6472,
+    0.4628,
+    0.0381
+   ],
+   "text": "What customers say"
+  },
+  {
+   "id": "t1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0809,
+    0.7071,
+    0.3851,
+    0.1508
+   ],
+   "text": null
+  },
+  {
+   "id": "t1i",
+   "type": "image",
+   "parent": "t1",
+   "bbox": [
+    0.1087,
+    0.7234,
+    0.3172,
+    0.0584
+   ],
+   "text": null
+  },
+  {
+   "id": "t1t",
+   "type": "text",
+   "parent": "t1",
+   "bbox": [
+    0.1197,
+    0.797,
+    0.301,
+    0.0508
+   ],
+   "text": null
+  },
+  {
+   "id": "t2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.5016,
+    0.7107,
+    0.4078,
+    0.1523
+   ],
+   "text": null
+  },
+  {
+   "id": "t2i",
+   "type": "image",
+   "parent": "t2",
+   "bbox": [
+    0.5275,
+    0.7325,
+    0.3366,
+    0.067
+   ],
+   "text": null
+  },
+  {
+   "id": "t2t",
+   "type": "text",
+   "parent": "t2",
+   "bbox": [
+    0.5405,
+    0.8046,
+    0.2913,
+    0.0508
+   ],
+   "text": null
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0764,
+    0.8832,
+    0.8285,
+    0.0685
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.1003,
+    0.9086,
+    0.3301,
+    0.033
+   ],
+   "text": "© Zerre 2026"
+  }
+ ]
+}

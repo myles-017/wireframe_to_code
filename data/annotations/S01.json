@@ -1,0 +1,313 @@
+{
+ "sketch": "S01",
+ "source_image": "S01.jpg",
+ "image_size": [
+  1998,
+  2576
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.0366,
+    0.0196,
+    0.925,
+    0.0931
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.0701,
+    0.0588,
+    0.189,
+    0.0294
+   ],
+   "text": "Bookshop"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.4787,
+    0.0613,
+    0.4512,
+    0.0294
+   ],
+   "text": "Home Books Contact"
+  },
+  {
+   "id": "h",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.0457,
+    0.1593,
+    0.3537,
+    0.0417
+   ],
+   "text": "Love reading"
+  },
+  {
+   "id": "t",
+   "type": "text",
+   "parent": "root",
+   "bbox": [
+    0.0518,
+    0.2083,
+    0.8476,
+    0.0784
+   ],
+   "text": null
+  },
+  {
+   "id": "b",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.0579,
+    0.2956,
+    0.8872,
+    0.0843
+   ],
+   "text": "Explore"
+  },
+  {
+   "id": "im",
+   "type": "image",
+   "parent": "root",
+   "bbox": [
+    0.061,
+    0.3971,
+    0.8701,
+    0.1446
+   ],
+   "text": null
+  },
+  {
+   "id": "c1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0762,
+    0.5662,
+    0.2348,
+    0.2843
+   ],
+   "text": null
+  },
+  {
+   "id": "c1i",
+   "type": "image",
+   "parent": "c1",
+   "bbox": [
+    0.0976,
+    0.5858,
+    0.1829,
+    0.0907
+   ],
+   "text": null
+  },
+  {
+   "id": "c1h",
+   "type": "heading",
+   "parent": "c1",
+   "bbox": [
+    0.1098,
+    0.6961,
+    0.0976,
+    0.0221
+   ],
+   "text": "Novel"
+  },
+  {
+   "id": "c1t",
+   "type": "text",
+   "parent": "c1",
+   "bbox": [
+    0.1128,
+    0.723,
+    0.1524,
+    0.0392
+   ],
+   "text": null
+  },
+  {
+   "id": "c1b",
+   "type": "button",
+   "parent": "c1",
+   "bbox": [
+    0.1098,
+    0.7745,
+    0.1726,
+    0.0613
+   ],
+   "text": "View"
+  },
+  {
+   "id": "c2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.378,
+    0.5647,
+    0.253,
+    0.2833
+   ],
+   "text": null
+  },
+  {
+   "id": "c2i",
+   "type": "image",
+   "parent": "c2",
+   "bbox": [
+    0.4024,
+    0.5848,
+    0.2012,
+    0.0843
+   ],
+   "text": null
+  },
+  {
+   "id": "c2h",
+   "type": "heading",
+   "parent": "c2",
+   "bbox": [
+    0.4024,
+    0.6863,
+    0.1341,
+    0.0245
+   ],
+   "text": "Poetry"
+  },
+  {
+   "id": "c2t",
+   "type": "text",
+   "parent": "c2",
+   "bbox": [
+    0.4024,
+    0.7181,
+    0.1707,
+    0.027
+   ],
+   "text": null
+  },
+  {
+   "id": "c2b",
+   "type": "button",
+   "parent": "c2",
+   "bbox": [
+    0.4006,
+    0.7721,
+    0.1878,
+    0.0564
+   ],
+   "text": "View"
+  },
+  {
+   "id": "c3",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.689,
+    0.5637,
+    0.2256,
+    0.2892
+   ],
+   "text": null
+  },
+  {
+   "id": "c3i",
+   "type": "image",
+   "parent": "c3",
+   "bbox": [
+    0.7177,
+    0.5907,
+    0.1665,
+    0.0735
+   ],
+   "text": null
+  },
+  {
+   "id": "c3h",
+   "type": "heading",
+   "parent": "c3",
+   "bbox": [
+    0.7256,
+    0.6863,
+    0.1463,
+    0.027
+   ],
+   "text": "History"
+  },
+  {
+   "id": "c3t",
+   "type": "text",
+   "parent": "c3",
+   "bbox": [
+    0.7256,
+    0.7181,
+    0.1494,
+    0.0319
+   ],
+   "text": null
+  },
+  {
+   "id": "c3b",
+   "type": "button",
+   "parent": "c3",
+   "bbox": [
+    0.7165,
+    0.7794,
+    0.1555,
+    0.0515
+   ],
+   "text": "View"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0976,
+    0.8897,
+    0.8018,
+    0.0809
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.1372,
+    0.902,
+    0.372,
+    0.0392
+   ],
+   "text": "© 2026 Bookshop"
+  }
+ ]
+}

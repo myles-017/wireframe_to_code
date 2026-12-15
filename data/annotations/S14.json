@@ -1,0 +1,253 @@
+{
+ "sketch": "S14",
+ "source_image": "S14.jpg",
+ "image_size": [
+  2134,
+  2576
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.0744,
+    0.0273,
+    0.863,
+    0.1019
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.1074,
+    0.0422,
+    0.1087,
+    0.0298
+   ],
+   "text": "News"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.4302,
+    0.0547,
+    0.471,
+    0.0472
+   ],
+   "text": "Politics Sports Economy"
+  },
+  {
+   "id": "h",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.081,
+    0.1317,
+    0.1812,
+    0.0323
+   ],
+   "text": "Today"
+  },
+  {
+   "id": "c1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.0777,
+    0.1864,
+    0.3953,
+    0.3355
+   ],
+   "text": null
+  },
+  {
+   "id": "c1i",
+   "type": "image",
+   "parent": "c1",
+   "bbox": [
+    0.1186,
+    0.2147,
+    0.3162,
+    0.1407
+   ],
+   "text": null
+  },
+  {
+   "id": "c1h",
+   "type": "heading",
+   "parent": "c1",
+   "bbox": [
+    0.1238,
+    0.3827,
+    0.1812,
+    0.0249
+   ],
+   "text": "Headline"
+  },
+  {
+   "id": "c1t",
+   "type": "text",
+   "parent": "c1",
+   "bbox": [
+    0.1159,
+    0.4349,
+    0.2945,
+    0.0497
+   ],
+   "text": null
+  },
+  {
+   "id": "c2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.5257,
+    0.1988,
+    0.3874,
+    0.327
+   ],
+   "text": null
+  },
+  {
+   "id": "c2i",
+   "type": "image",
+   "parent": "c2",
+   "bbox": [
+    0.5685,
+    0.2247,
+    0.3076,
+    0.1307
+   ],
+   "text": null
+  },
+  {
+   "id": "c2h",
+   "type": "heading",
+   "parent": "c2",
+   "bbox": [
+    0.5916,
+    0.3827,
+    0.1416,
+    0.0298
+   ],
+   "text": "Sports"
+  },
+  {
+   "id": "c2t",
+   "type": "text",
+   "parent": "c2",
+   "bbox": [
+    0.5797,
+    0.4399,
+    0.2688,
+    0.0596
+   ],
+   "text": null
+  },
+  {
+   "id": "ls",
+   "type": "list",
+   "parent": "root",
+   "bbox": [
+    0.0725,
+    0.5591,
+    0.832,
+    0.2709
+   ],
+   "text": null
+  },
+  {
+   "id": "i1",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.114,
+    0.584,
+    0.7675,
+    0.0298
+   ],
+   "text": "Election"
+  },
+  {
+   "id": "i2",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.1094,
+    0.6436,
+    0.7721,
+    0.0323
+   ],
+   "text": "Weather"
+  },
+  {
+   "id": "i3",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.1041,
+    0.7033,
+    0.7378,
+    0.0348
+   ],
+   "text": "Stocks"
+  },
+  {
+   "id": "i4",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.0975,
+    0.7629,
+    0.7609,
+    0.0373
+   ],
+   "text": "Match"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0547,
+    0.8673,
+    0.8399,
+    0.0696
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.1041,
+    0.8797,
+    0.2767,
+    0.0298
+   ],
+   "text": "News Site"
+  }
+ ]
+}

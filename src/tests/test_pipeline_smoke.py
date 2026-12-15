@@ -1,0 +1,126 @@
+"""End-to-end stubbed pipeline, provider-swap, and smoke CLI tests (F-001, F-002, F-003)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from wireframe_to_code.config import AppConfig, ModelCapabilities, ModelConfig
+from wireframe_to_code.pipeline.contracts import AccessibleDOM, EmittedComponent, LayoutDOM
+from wireframe_to_code.pipeline.orchestrator import Pipeline
+from wireframe_to_code.providers.fake import FakeProvider
+from wireframe_to_code.providers.registry import ProviderRegistry
+from wireframe_to_code.smoke_live import main as smoke_main
+
+FIXTURE_IMAGE = (
+    Path(__file__).resolve().parent / "fixtures" / "sketches" / "synthetic_landing.png"
+)
+
+
+class CustomEmitter:
+    def run(self, dom: AccessibleDOM, ir: dict[str, Any], config: AppConfig) -> EmittedComponent:
+        return EmittedComponent(tsx_code="export const Custom = () => <main />;", component_name="Custom")
+
+
+class CustomLayoutPlanner:
+    def run(self, ir: dict[str, Any], config: AppConfig) -> LayoutDOM:
+        return LayoutDOM(xml_tree='<div class="grid grid-cols-12" />', metadata={"custom": True})
+
+
+def test_pipeline_runs_end_to_end_with_stubs() -> None:
+    pipeline = Pipeline()
+    result = pipeline.run(FIXTURE_IMAGE)
+
+    assert result.validation_report.passed is True
+    assert "GeneratedWireframe" in result.tsx_code
+    assert result.ir is not None
+    trace_names = [t.stage for t in result.stage_traces]
+    assert trace_names == [
+        "preprocess",
+        "perception_parallel",
+        "ir_builder",
+        "ir_validator",
+        "layout_planner",
+        "a11y",
+        "emitter",
+        "validator",
+    ]
+
+
+def test_individual_stage_can_be_swapped() -> None:
+    pipeline = Pipeline(layout_planner=CustomLayoutPlanner(), emitter=CustomEmitter())
+    result = pipeline.run(FIXTURE_IMAGE)
+    assert result.tsx_code == "export const Custom = () => <main />;"
+
+
+def test_provider_swap_needs_config_change_only() -> None:
+    registry = ProviderRegistry.default()
+    registry.register("dummy_a", FakeProvider(provider_name="dummy_a", default_text="Title From A"))
+    registry.register("dummy_b", FakeProvider(provider_name="dummy_b", default_text="Title From B"))
+
+    base_cfg = AppConfig().with_overrides(
+        {
+            "provider_chain": {
+                "models": [
+                    ModelConfig(
+                        model_id="dummy-a-1",
+                        provider="dummy_a",
+                        capabilities=ModelCapabilities(supports_image=True),
+                    ).model_dump()
+                ]
+            }
+        }
+    )
+    pipeline = Pipeline(config=base_cfg, registry=registry, use_model_client_in_stub=True)
+
+    res_a = pipeline.run(FIXTURE_IMAGE)
+    assert res_a.call_records[0].serving_provider == "dummy_a"
+    assert "Title From A" in res_a.tsx_code
+
+    # Swap to dummy_b purely via config override, zero downstream code change
+    res_b = pipeline.run(
+        FIXTURE_IMAGE,
+        config_override={
+            "provider_chain": {
+                "models": [
+                    ModelConfig(
+                        model_id="dummy-b-1",
+                        provider="dummy_b",
+                        capabilities=ModelCapabilities(supports_image=True),
+                    ).model_dump()
+                ]
+            }
+        },
+    )
+    assert res_b.call_records[0].serving_provider == "dummy_b"
+    assert "Title From B" in res_b.tsx_code
+    assert res_a.semantic_calls_used == 1
+    assert res_b.semantic_calls_used == 1
+
+
+def test_per_request_config_override_flows_through_pipeline() -> None:
+    pipeline = Pipeline()
+    res = pipeline.run(
+        FIXTURE_IMAGE,
+        config_override={"ir_validation": {"min_box_area_ratio": 0.03}},
+    )
+    assert res.ir is not None
+    assert res.ir["min_box_area_ratio"] == pytest.approx(0.03)
+    assert pipeline.config.ir_validation.min_box_area_ratio == pytest.approx(0.10)
+
+
+def test_smoke_live_cli_reports_missing_env_vars_cleanly(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    code = smoke_main(["--provider", "both", "--image", str(FIXTURE_IMAGE)])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "GEMINI_API_KEY" in captured.err
+    assert "OPENROUTER_API_KEY" in captured.err

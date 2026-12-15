@@ -1,0 +1,18 @@
+{
+  "name": "wireframe-to-code-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local React/TypeScript/Tailwind build and validation sandbox (Node runtime deferred to P4 under src/.tools/node/)",
+  "scripts": {
+    "typecheck": "echo 'Deferred until P4 (install local Node under src/.tools/node/ and typescript in node_modules)' && exit 1",
+    "build": "echo 'Deferred until P4' && exit 1",
+    "format": "echo 'Deferred until P4' && exit 1",
+    "format:check": "echo 'Deferred until P4' && exit 1"
+  },
+  "x-setup-notes": {
+    "node_runtime": "src/.tools/node/",
+    "npm_cache": "../.cache/npm",
+    "playwright_browsers": "../.cache/playwright",
+    "install_phase": "P4"
+  }
+}

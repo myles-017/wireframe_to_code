@@ -1,0 +1,301 @@
+{
+ "sketch": "S04",
+ "source_image": "S04.jpg",
+ "image_size": [
+  2106,
+  2576
+ ],
+ "root_synthetic": false,
+ "coordinates": "bbox=[x,y,w,h] normalized to the root box (the drawn area), values in 0..1",
+ "status": "DRAFT, not yet verified by the author",
+ "elements": [
+  {
+   "id": "root",
+   "type": "page",
+   "parent": null,
+   "bbox": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "text": null
+  },
+  {
+   "id": "hd",
+   "type": "header",
+   "parent": "root",
+   "bbox": [
+    0.0817,
+    0.014,
+    0.7926,
+    0.0733
+   ],
+   "text": null
+  },
+  {
+   "id": "logo",
+   "type": "text",
+   "parent": "hd",
+   "bbox": [
+    0.1149,
+    0.0499,
+    0.1244,
+    0.0299
+   ],
+   "text": "Travel"
+  },
+  {
+   "id": "nv",
+   "type": "nav",
+   "parent": "hd",
+   "bbox": [
+    0.4722,
+    0.0399,
+    0.3701,
+    0.0299
+   ],
+   "text": "Tours Blog Login"
+  },
+  {
+   "id": "im",
+   "type": "image",
+   "parent": "root",
+   "bbox": [
+    0.083,
+    0.1197,
+    0.4914,
+    0.2569
+   ],
+   "text": null
+  },
+  {
+   "id": "h",
+   "type": "heading",
+   "parent": "root",
+   "bbox": [
+    0.6286,
+    0.1047,
+    0.2361,
+    0.0324
+   ],
+   "text": "Paris Tour"
+  },
+  {
+   "id": "t",
+   "type": "text",
+   "parent": "root",
+   "bbox": [
+    0.619,
+    0.1421,
+    0.2648,
+    0.1147
+   ],
+   "text": null
+  },
+  {
+   "id": "pr",
+   "type": "label",
+   "parent": "root",
+   "bbox": [
+    0.6222,
+    0.2594,
+    0.2265,
+    0.0349
+   ],
+   "text": "Price: 900"
+  },
+  {
+   "id": "b",
+   "type": "button",
+   "parent": "root",
+   "bbox": [
+    0.6222,
+    0.3002,
+    0.284,
+    0.0638
+   ],
+   "text": "Book now"
+  },
+  {
+   "id": "c1",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.083,
+    0.4115,
+    0.2406,
+    0.1372
+   ],
+   "text": null
+  },
+  {
+   "id": "c1h",
+   "type": "heading",
+   "parent": "c1",
+   "bbox": [
+    0.1066,
+    0.4364,
+    0.12,
+    0.0274
+   ],
+   "text": "Hotel"
+  },
+  {
+   "id": "c1t",
+   "type": "text",
+   "parent": "c1",
+   "bbox": [
+    0.1021,
+    0.4788,
+    0.1691,
+    0.0299
+   ],
+   "text": null
+  },
+  {
+   "id": "c2",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.3618,
+    0.403,
+    0.2336,
+    0.1297
+   ],
+   "text": null
+  },
+  {
+   "id": "c2h",
+   "type": "heading",
+   "parent": "c2",
+   "bbox": [
+    0.3957,
+    0.4314,
+    0.1308,
+    0.0274
+   ],
+   "text": "Flight"
+  },
+  {
+   "id": "c2t",
+   "type": "text",
+   "parent": "c2",
+   "bbox": [
+    0.3957,
+    0.4738,
+    0.1404,
+    0.0274
+   ],
+   "text": null
+  },
+  {
+   "id": "c3",
+   "type": "card",
+   "parent": "root",
+   "bbox": [
+    0.6382,
+    0.4015,
+    0.2795,
+    0.1247
+   ],
+   "text": null
+  },
+  {
+   "id": "c3h",
+   "type": "heading",
+   "parent": "c3",
+   "bbox": [
+    0.6796,
+    0.4239,
+    0.134,
+    0.0224
+   ],
+   "text": "Guide"
+  },
+  {
+   "id": "c3t",
+   "type": "text",
+   "parent": "c3",
+   "bbox": [
+    0.6911,
+    0.4589,
+    0.1736,
+    0.0299
+   ],
+   "text": null
+  },
+  {
+   "id": "ls",
+   "type": "list",
+   "parent": "root",
+   "bbox": [
+    0.0862,
+    0.5586,
+    0.8934,
+    0.2643
+   ],
+   "text": null
+  },
+  {
+   "id": "d1",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.1276,
+    0.596,
+    0.6509,
+    0.0474
+   ],
+   "text": "Day 1"
+  },
+  {
+   "id": "d2",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.1276,
+    0.6584,
+    0.6637,
+    0.0474
+   ],
+   "text": "Day 2"
+  },
+  {
+   "id": "d3",
+   "type": "text",
+   "parent": "ls",
+   "bbox": [
+    0.1244,
+    0.7107,
+    0.6828,
+    0.0574
+   ],
+   "text": "Day 3"
+  },
+  {
+   "id": "ft",
+   "type": "footer",
+   "parent": "root",
+   "bbox": [
+    0.0925,
+    0.8204,
+    0.8966,
+    0.1147
+   ],
+   "text": null
+  },
+  {
+   "id": "ftt",
+   "type": "text",
+   "parent": "ft",
+   "bbox": [
+    0.134,
+    0.8579,
+    0.4084,
+    0.0449
+   ],
+   "text": "Travel Agency"
+  }
+ ]
+}

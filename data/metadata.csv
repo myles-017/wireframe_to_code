@@ -1,0 +1,13 @@
+sketch,file,page_type,difficulty,capture,pen,split,n_elements
+S01,S01.jpg,Landing,clean,photo,pencil,dev,25
+S02,S02.jpg,Landing,clean,photo,pencil,test,16
+S03,S03.jpg,Landing,medium,photo,ballpoint,dev,25
+S04,S04.jpg,Landing,medium,photo,pencil,test,24
+S05,S05.jpg,Landing,messy,photo,pencil,test,27
+S06,S06.jpg,Form,clean,photo,pencil,dev,15
+S07,S07.jpg,Form,clean,photo,ballpoint,test,11
+S08,S08.jpg,Form,medium,photo,pencil,dev,18
+S13,S13.jpg,List/blog,medium,photo,ballpoint,dev,37
+S14,S14.jpg,List/blog,messy,photo,pencil,test,20
+S18,S18.jpg,Dashboard,medium,photo,ballpoint,test,29
+S19,S19.jpg,Dashboard,messy,photo,ballpoint,dev,31

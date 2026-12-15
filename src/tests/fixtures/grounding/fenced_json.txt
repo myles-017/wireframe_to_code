@@ -1,0 +1,12 @@
+Sure! Here is the structured wireframe IR for your sketch:
+
+```json
+{
+  "elements": [
+    {"id": "root", "type": "page", "bbox": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "parent_id": null, "label": null, "functional_tag": "page_root"},
+    {"id": "btn1", "type": "button", "bbox": {"x": 0.3, "y": 0.4, "w": 0.4, "h": 0.1}, "parent_id": "root", "label": "Submit", "functional_tag": "form_submit"}
+  ]
+}
+```
+
+Let me know if you need any adjustments!

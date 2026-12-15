@@ -236,6 +236,14 @@ class PreprocessConfig(StrictConfigModel):
         return self
 
 
+class GroundingConfig(StrictConfigModel):
+    """Settings for Vision-LLM grounding (P6, F-020–F-024)."""
+
+    temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    include_few_shot: bool = True
+    strict_schema: bool = True
+
+
 class IRValidationConfig(StrictConfigModel):
     """Thresholds for IR post-processing and geometric checks (P1, P7)."""
 
@@ -313,6 +321,7 @@ class AppConfig(StrictConfigModel):
     provider_chain: ProviderChainConfig = Field(default_factory=ProviderChainConfig)
     budgets: BudgetConfig = Field(default_factory=BudgetConfig)
     preprocess: PreprocessConfig = Field(default_factory=PreprocessConfig)
+    grounding: GroundingConfig = Field(default_factory=GroundingConfig)
     ir_validation: IRValidationConfig = Field(default_factory=IRValidationConfig)
     ocr_fusion: OCRFusionConfig = Field(default_factory=OCRFusionConfig)
     layout: LayoutConfig = Field(default_factory=LayoutConfig)

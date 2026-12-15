@@ -1,0 +1,44 @@
+{
+  "elements": [
+    {
+      "id": "root",
+      "type": "page",
+      "bbox": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
+      "parent_id": null,
+      "label": null,
+      "functional_tag": "page_root"
+    },
+    {
+      "id": "hdr",
+      "type": "header",
+      "bbox": {"x": 0.02, "y": 0.02, "w": 0.96, "h": 0.12},
+      "parent_id": "root",
+      "label": null,
+      "functional_tag": "branding"
+    },
+    {
+      "id": "nav1",
+      "type": "nav",
+      "bbox": {"x": 0.55, "y": 0.04, "w": 0.4, "h": 0.08},
+      "parent_id": "hdr",
+      "label": "Home | Docs | Contact",
+      "functional_tag": "navigation"
+    },
+    {
+      "id": "hero_h",
+      "type": "heading",
+      "bbox": {"x": 0.08, "y": 0.2, "w": 0.84, "h": 0.1},
+      "parent_id": "root",
+      "label": "Welcome {beta}",
+      "functional_tag": "page_title"
+    },
+    {
+      "id": "cta",
+      "type": "button",
+      "bbox": {"x": 0.35, "y": 0.36, "w": 0.3, "h": 0.09},
+      "parent_id": "root",
+      "label": "Start Now",
+      "functional_tag": "primary_action"
+    }
+  ]
+}

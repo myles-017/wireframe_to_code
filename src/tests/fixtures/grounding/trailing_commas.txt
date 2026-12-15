@@ -1,0 +1,7 @@
+```json
+{
+  "elements": [
+    {"id": "root", "type": "page", "bbox": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "parent_id": null, "label": null, "functional_tag": "page_root"},
+    {"id": "email_in", "type": "input", "bbox": {"x": 0.1, "y": 0.2, "w": 0.8, "h": 0.1}, "parent_id": "root", "label": "Email", "functional_tag": "email"},
+  ],
+}

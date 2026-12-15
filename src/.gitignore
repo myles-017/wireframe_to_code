@@ -11,3 +11,4 @@ __pycache__/
 web/node_modules/
 web/dist/
 reviews/p5_preview/
+reviews/p6_preview/

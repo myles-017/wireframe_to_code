@@ -1,0 +1,3 @@
+{"elements": [{"id": "root", "type": "page", "bbox": [0.0, 0.0, 1.0, 1.0], "parent_id": null, "label": null, "functional_tag": "page_root"}, {"id": "img1", "type": "image", "bbox": [0.1, 0.2, 0.8, 0.4], "parent_id": "root", "label": null, "functional_tag": "decorative"}]}
+
+Note: The crossed box in the center was identified as a decorative image placeholder.

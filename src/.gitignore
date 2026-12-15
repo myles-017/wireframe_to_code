@@ -16,6 +16,8 @@ reviews/p7_preview/
 reviews/p8_preview/
 reviews/p9_preview/
 reviews/p10_preview/
+reviews/p12_*/
+eval_results/
 web/generated/S*.tsx
 web/generated/S*_sketch.*
 web/validate/Candidate.tsx

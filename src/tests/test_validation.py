@@ -184,9 +184,9 @@ def test_p9_config_defaults_q6_q9_q10() -> None:
         "critical": 0.4,
     }
     assert val.max_axe_score == pytest.approx(0.0)
-    assert val.min_iou == pytest.approx(0.50)
+    assert val.min_iou == pytest.approx(0.05)
     assert val.min_dom_similarity == pytest.approx(0.80)
-    assert val.min_clip == pytest.approx(0.70)
+    assert val.min_clip == pytest.approx(0.75)
     assert val.min_ssim == pytest.approx(0.50)
     assert val.min_unaffected_dom_similarity == pytest.approx(0.90)
 

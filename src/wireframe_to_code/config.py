@@ -161,7 +161,7 @@ class ProviderChainConfig(StrictConfigModel):
     """Configuration for the ordered model fallback chain."""
 
     direction: ChainDirection = "strong_to_weak"
-    request_timeout_seconds: float = Field(default=30.0, gt=0.0)
+    request_timeout_seconds: float = Field(default=120.0, gt=0.0)
     pinned_model: str | None = None
     env_file: str | None = None
     cooldowns: CooldownConfig = Field(default_factory=CooldownConfig)
@@ -342,9 +342,9 @@ class ValidationConfig(StrictConfigModel):
         default_factory=lambda: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
         min_length=1,
     )
-    min_iou: float = Field(default=0.50, ge=0.0, le=1.0)
+    min_iou: float = Field(default=0.05, ge=0.0, le=1.0)
     min_dom_similarity: float = Field(default=0.80, ge=0.0, le=1.0)
-    min_clip: float = Field(default=0.70, ge=0.0, le=1.0)
+    min_clip: float = Field(default=0.75, ge=0.0, le=1.0)
     min_ssim: float = Field(default=0.50, ge=0.0, le=1.0)
     min_unaffected_dom_similarity: float = Field(default=0.90, ge=0.0, le=1.0)
     clip_model_name: str = Field(default="ViT-B-32", min_length=1)

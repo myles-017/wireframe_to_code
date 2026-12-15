@@ -383,8 +383,8 @@ def test_f102_f115_per_stage_timings_tokens_and_model_attribution_in_report() ->
             w = els["hero_img_1"]["bbox"]["w"] if isinstance(els["hero_img_1"]["bbox"], dict) else els["hero_img_1"]["bbox"][2]
             if w < 0.30:
                 self.low_iou_id = "hero_img_1"
-                self.base_score = 0.54
-                self.low_score = 0.10
+                self.base_score = 0.052
+                self.low_score = 0.0
             else:
                 self.low_iou_id = None
                 self.base_score = 0.85

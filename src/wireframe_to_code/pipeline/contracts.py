@@ -72,19 +72,27 @@ class EmittedComponent(BaseModel):
 
     tsx_code: str
     component_name: str = "GeneratedWireframe"
+    accessible_dom_xml: str | None = None
 
 
 class ValidationReport(BaseModel):
     """Five-part validation defect report plus overall pass/fail verdict (P9)."""
 
     passed: bool
+    compile_ok: bool = True
     compile_diagnostics: list[str] = Field(default_factory=list)
     axe_violations: list[dict[str, Any]] = Field(default_factory=list)
+    axe_score: float | None = None
+    dom_node_count: int | None = None
     iou_table: dict[str, float] = Field(default_factory=dict)
+    mean_iou: float | None = None
+    dom_similarity: float | None = None
     clip_score: float | None = None
     ssim_score: float | None = None
+    check_results: dict[str, bool] = Field(default_factory=dict)
     residual_issues: list[str] = Field(default_factory=list)
     uncertain_labels: list[str] = Field(default_factory=list)
+    artifacts: dict[str, str] = Field(default_factory=dict)
 
 
 class RepairOutcome(BaseModel):

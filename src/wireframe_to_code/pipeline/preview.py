@@ -17,6 +17,7 @@ from wireframe_to_code.config import AppConfig
 from wireframe_to_code.emit.toolchain import GENERATED_DIR, toolchain_available, typecheck
 from wireframe_to_code.grounding.preview import load_dev_sketch_paths
 from wireframe_to_code.pipeline.orchestrator import IRSchemaExhaustedError, Pipeline
+from wireframe_to_code.pipeline.stubs import StubValidatorStage
 
 DEFAULT_SKETCHES = ["S01", "S03", "S06", "S08"]
 
@@ -46,7 +47,7 @@ def run_m2_preview(
 ) -> dict[str, Any]:
     """Run the full M2 pipeline on dev sketches, save artifacts, and optionally populate Vite preview."""
     cfg = config or AppConfig()
-    pipe = pipeline or Pipeline(config=cfg)
+    pipe = pipeline or Pipeline(config=cfg, validator=StubValidatorStage())
 
     output_dir.mkdir(parents=True, exist_ok=True)
     if web_dir is not None:

@@ -17,4 +17,8 @@ class RuleEmitterStage:
         code = emit(dom, config)
         if toolchain_available():
             code = format_tsx(code)
-        return EmittedComponent(tsx_code=code, component_name=COMPONENT_NAME)
+        return EmittedComponent(
+            tsx_code=code,
+            component_name=COMPONENT_NAME,
+            accessible_dom_xml=dom.xml_tree,
+        )

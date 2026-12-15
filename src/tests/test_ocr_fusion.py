@@ -37,6 +37,7 @@ from wireframe_to_code.ocr.engines import (
 from wireframe_to_code.ocr.models import OCRBox
 from wireframe_to_code.pipeline.contracts import DraftElements, OCRResult, PreprocessedImage
 from wireframe_to_code.pipeline.orchestrator import Pipeline
+from wireframe_to_code.pipeline.stubs import StubValidatorStage
 from wireframe_to_code.providers.chain import CallBudgetTracker
 
 
@@ -282,6 +283,7 @@ def test_f033_uncertain_flag_and_ocr_confidence_reach_validation_report() -> Non
         grounder=_SlowGrounderStage(elements),
         ocr=OCRChannelStage(primary=_FakeOCREngine("fake", ocr_boxes)),
         ir_builder=FusionIRBuilderStage(aspect_ratio=4 / 3),
+        validator=StubValidatorStage(),
     )
     img_bytes = _synthetic_image().image_bytes
     result = pipeline.run(img_bytes)

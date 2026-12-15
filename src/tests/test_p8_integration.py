@@ -161,6 +161,7 @@ def _make_m2_pipeline(
         config=cfg,
         registry=registry,
         ocr=OCRChannelStage(primary=ocr_engine),
+        validator=StubValidatorStage(),
     )
     return pipeline, seen_requests, ocr_engine
 
@@ -171,6 +172,8 @@ def _make_m2_pipeline(
 
 
 def test_default_pipeline_wires_real_m2_stages_and_keeps_p9_p10_stubbed() -> None:
+    from wireframe_to_code.validation.stage import ValidationStage
+
     pipeline = Pipeline()
 
     assert isinstance(pipeline.preprocessor, ImagePreprocessorStage)
@@ -181,7 +184,7 @@ def test_default_pipeline_wires_real_m2_stages_and_keeps_p9_p10_stubbed() -> Non
     assert isinstance(pipeline.layout_planner, LxmlLayoutPlannerStage)
     assert isinstance(pipeline.a11y, RuleA11yStage)
     assert isinstance(pipeline.emitter, RuleEmitterStage)
-    assert isinstance(pipeline.validator, StubValidatorStage)
+    assert isinstance(pipeline.validator, ValidationStage)
     assert isinstance(pipeline.repairer, StubRepairStage)
 
 

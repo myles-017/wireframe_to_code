@@ -128,6 +128,10 @@ class Pipeline:
             from wireframe_to_code.emit.stage import RuleEmitterStage
 
             emitter = RuleEmitterStage()
+        if validator is None:
+            from wireframe_to_code.validation.stage import ValidationStage
+
+            validator = ValidationStage()
 
         self.preprocessor: PreprocessorStage = preprocessor
         self._custom_grounder = grounder
@@ -137,7 +141,7 @@ class Pipeline:
         self.layout_planner: LayoutPlannerStage = layout_planner
         self.a11y: A11yStage = a11y
         self.emitter: EmitterStage = emitter
-        self.validator: ValidatorStage = validator or StubValidatorStage()
+        self.validator: ValidatorStage = validator
         self.repairer: RepairStage = repairer or StubRepairStage()
 
     @classmethod

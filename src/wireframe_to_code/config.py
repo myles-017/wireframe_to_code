@@ -316,10 +316,22 @@ class ValidationConfig(StrictConfigModel):
             "critical": 0.4,
         }
     )
-    min_iou: float = Field(default=0.5, ge=0.0, le=1.0)
-    min_clip: float = Field(default=0.7, ge=0.0, le=1.0)
-    min_ssim: float = Field(default=0.5, ge=0.0, le=1.0)
-    min_unaffected_dom_similarity: float = Field(default=0.9, ge=0.0, le=1.0)
+    max_axe_score: float = Field(default=0.0, ge=0.0)
+    axe_tags: list[str] = Field(
+        default_factory=lambda: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+        min_length=1,
+    )
+    min_iou: float = Field(default=0.50, ge=0.0, le=1.0)
+    min_dom_similarity: float = Field(default=0.80, ge=0.0, le=1.0)
+    min_clip: float = Field(default=0.70, ge=0.0, le=1.0)
+    min_ssim: float = Field(default=0.50, ge=0.0, le=1.0)
+    min_unaffected_dom_similarity: float = Field(default=0.90, ge=0.0, le=1.0)
+    clip_model_name: str = Field(default="ViT-B-32", min_length=1)
+    clip_pretrained: str = Field(default="openai", min_length=1)
+    clip_cache_dir: str = Field(default="src/.cache/hf", min_length=1)
+    playwright_browsers_dir: str = Field(default="src/.cache/playwright", min_length=1)
+    render_timeout_ms: int = Field(default=30_000, gt=0)
+    vite_startup_timeout_s: float = Field(default=20.0, gt=0.0)
 
 
 class AppConfig(StrictConfigModel):

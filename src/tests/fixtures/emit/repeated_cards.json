@@ -1,0 +1,23 @@
+{
+  "aspect_ratio": 1.0,
+  "elements": [
+    {"id": "page_1", "type": "page", "bbox": [0, 0, 1, 1], "parent_id": null},
+    {"id": "h_title", "type": "heading", "bbox": [0.04, 0.03, 0.92, 0.08], "parent_id": "page_1", "label": "Our plans"},
+    {"id": "card_a", "type": "card", "bbox": [0.04, 0.16, 0.28, 0.4], "parent_id": "page_1"},
+    {"id": "h_a", "type": "heading", "bbox": [0.06, 0.18, 0.24, 0.06], "parent_id": "card_a", "label": "Free"},
+    {"id": "t_a", "type": "text", "bbox": [0.06, 0.27, 0.24, 0.06], "parent_id": "card_a", "label": "For hobby use"},
+    {"id": "b_a", "type": "button", "functional_tag": "primary_action", "bbox": [0.06, 0.4, 0.24, 0.08], "parent_id": "card_a", "label": "Choose Free"},
+    {"id": "card_b", "type": "card", "bbox": [0.36, 0.16, 0.28, 0.4], "parent_id": "page_1"},
+    {"id": "h_b", "type": "heading", "bbox": [0.38, 0.18, 0.24, 0.06], "parent_id": "card_b", "label": "Pro"},
+    {"id": "t_b", "type": "text", "bbox": [0.38, 0.27, 0.24, 0.06], "parent_id": "card_b", "label": "For small teams"},
+    {"id": "b_b", "type": "button", "functional_tag": "primary_action", "bbox": [0.38, 0.4, 0.24, 0.08], "parent_id": "card_b", "label": "Choose Pro"},
+    {"id": "card_c", "type": "card", "bbox": [0.68, 0.16, 0.28, 0.4], "parent_id": "page_1"},
+    {"id": "h_c", "type": "heading", "bbox": [0.7, 0.18, 0.24, 0.06], "parent_id": "card_c", "label": "Team"},
+    {"id": "t_c", "type": "text", "bbox": [0.7, 0.27, 0.24, 0.06], "parent_id": "card_c", "label": "For organizations"},
+    {"id": "b_c", "type": "button", "functional_tag": "primary_action", "bbox": [0.7, 0.4, 0.24, 0.08], "parent_id": "card_c", "label": "Choose Team"},
+    {"id": "list_1", "type": "list", "bbox": [0.04, 0.62, 0.92, 0.3], "parent_id": "page_1"},
+    {"id": "li_a", "type": "text", "bbox": [0.06, 0.64, 0.88, 0.07], "parent_id": "list_1", "label": "Unlimited projects"},
+    {"id": "li_b", "type": "text", "bbox": [0.06, 0.74, 0.88, 0.07], "parent_id": "list_1", "label": "Email support"},
+    {"id": "li_c", "type": "text", "bbox": [0.06, 0.84, 0.88, 0.07], "parent_id": "list_1", "label": "Cancel any time"}
+  ]
+}

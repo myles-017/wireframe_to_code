@@ -1,0 +1,52 @@
+[
+  {
+    "name": "synthetic_landing",
+    "description": "Landing page: header with nav, hero image beside heading, body text and primary button.",
+    "file": "synthetic_landing.tsx"
+  },
+  {
+    "name": "form_page",
+    "description": "Sign-up page: nav header, h1, labelled inputs, submit button + link, images, card, list, footer.",
+    "file": "form_page.tsx"
+  },
+  {
+    "name": "form_page_dark",
+    "description": "Same as form_page with dark_landmarks=True (dark header and footer).",
+    "file": "form_page_dark.tsx"
+  },
+  {
+    "name": "layout_band_flex",
+    "description": "F-051/F-052 horizontal band with non-uniform columns -> flex",
+    "file": "layout_band_flex.tsx"
+  },
+  {
+    "name": "layout_grid",
+    "description": "F-052 uniform columns -> grid, inside synthetic wrapper",
+    "file": "layout_grid.tsx"
+  },
+  {
+    "name": "layout_irregular_rows",
+    "description": "F-050 scrambled input, jittered rows; ordered by x within each row",
+    "file": "layout_irregular_rows.tsx"
+  },
+  {
+    "name": "layout_landing",
+    "description": "Nested header padding/alignment, image band with synthetic right-hand stack",
+    "file": "layout_landing.tsx"
+  },
+  {
+    "name": "layout_noisy_grid",
+    "description": "F-056 hand-jittered copy of grid.json; must yield the identical tree",
+    "file": "layout_noisy_grid.tsx"
+  },
+  {
+    "name": "layout_stack",
+    "description": "F-051 vertical stack of full-width sections",
+    "file": "layout_stack.tsx"
+  },
+  {
+    "name": "repeated_cards",
+    "description": "Heading followed by three identical cards (heading, text, button) and a three-item list.",
+    "file": "repeated_cards.tsx"
+  }
+]

@@ -2,17 +2,33 @@
   "name": "wireframe-to-code-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Local React/TypeScript/Tailwind build and validation sandbox (Node runtime deferred to P4 under src/.tools/node/)",
+  "description": "Local React/TypeScript/Tailwind build, preview and validation sandbox (Node runtime in src/.tools/node/)",
   "scripts": {
-    "typecheck": "echo 'Deferred until P4 (install local Node under src/.tools/node/ and typescript in node_modules)' && exit 1",
-    "build": "echo 'Deferred until P4' && exit 1",
-    "format": "echo 'Deferred until P4' && exit 1",
-    "format:check": "echo 'Deferred until P4' && exit 1"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "vite build",
+    "preview": "vite",
+    "format": "prettier --config .prettierrc.json --write generated preview vite.config.ts",
+    "format:check": "prettier --config .prettierrc.json --check generated preview vite.config.ts"
   },
   "x-setup-notes": {
     "node_runtime": "src/.tools/node/",
     "npm_cache": "../.cache/npm",
     "playwright_browsers": "../.cache/playwright",
-    "install_phase": "P4"
-  }
+    "install_phase": "P4 (installed)",
+    "usage": "From src/web: PATH=../.tools/node/bin:$PATH npm run preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "type": "module"
 }
